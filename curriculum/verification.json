@@ -1,182 +1,222 @@
 {
   "go-01-challenge": {
     "fingerprint": "1326f6eabf87f92719ae6f69f2a2502a",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 5
   },
   "go-01-debug": {
     "fingerprint": "543ceb60188afbe71a3fb31adcae671c",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 4
   },
   "go-01-guided": {
     "fingerprint": "4503911c7442101c913cb67f38212fda",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 4
   },
   "go-02-challenge": {
     "fingerprint": "d60691b62811dc8804f59146e5bbf565",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 6
   },
   "go-02-debug": {
     "fingerprint": "f5f8483f0e5f2729ffbbbe8faf03653d",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 4
   },
   "go-02-debug-2": {
     "fingerprint": "d1cb3e45bfcd5bb887ea5b5aff92e2d3",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 3
   },
   "go-02-guided": {
     "fingerprint": "08841063024eefb356d63f07a3b44dd4",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 5
   },
   "go-03-challenge": {
     "fingerprint": "e2fddc388781570489e0601cd7c1be61",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 5
   },
   "go-03-debug": {
     "fingerprint": "d661b910cfe491ae12f0b6fdf6195bc2",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 4
   },
   "go-04-challenge": {
     "fingerprint": "25b897632bf49ef8e0e065109be3ee92",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 6
   },
   "go-04-debug": {
     "fingerprint": "4091ae522b0eccccb6a8fed47ed21577",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 3
+  },
+  "go-05-challenge": {
+    "fingerprint": "5a5ee6825ffe4bdb41a07e540c4073e4",
+    "verifiedAt": "2026-12-05T21:43:39.431Z",
+    "tests": 5
+  },
+  "go-05-debug": {
+    "fingerprint": "ede3ac04dd60768531cd1700e58ae59e",
+    "verifiedAt": "2026-12-05T21:43:39.431Z",
+    "tests": 4
   },
   "nest-01-challenge": {
     "fingerprint": "e6e905008b80b09a186dabd5e1bf9291",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 4
   },
   "nest-01-debug": {
     "fingerprint": "5b18f6826ae73b490f3e6dd212bbf0a3",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 3
   },
   "nest-01-guided": {
     "fingerprint": "c53042091367de4ffd699f004a2c3f29",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 4
   },
   "nest-02-challenge": {
     "fingerprint": "ca9dede1ac99f2c3b9099afbba93aa02",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 5
   },
   "nest-02-debug": {
     "fingerprint": "6c608534beab7efe366bb72c3e9122f3",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 3
   },
   "nest-03-challenge": {
     "fingerprint": "4c0de1466f706202a8d58e83fa5821df",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 8
   },
   "nest-03-debug": {
     "fingerprint": "de2593f82703111952988037781fe13b",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 3
   },
   "nest-04-challenge": {
     "fingerprint": "80d98ee901713e90e8dc50ba5fe27a0c",
-    "verifiedAt": "2026-12-05T21:39:06.145Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 5
   },
   "nest-04-debug": {
     "fingerprint": "149737db23e9f6a9b9591858d9257f99",
-    "verifiedAt": "2026-12-05T21:39:31.236Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 2
+  },
+  "nest-05-challenge": {
+    "fingerprint": "32d6e45fd62338bd416ccd87c5ae6d08",
+    "verifiedAt": "2026-12-05T21:46:34.599Z",
+    "tests": 5
+  },
+  "nest-05-debug": {
+    "fingerprint": "47972e87956e347fd12524a3adecf7f8",
+    "verifiedAt": "2026-12-05T21:46:34.599Z",
+    "tests": 3
   },
   "rust-01-challenge": {
     "fingerprint": "e5288ae6bd042b8bbe0737fdd2339394",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 6
   },
   "rust-01-debug": {
     "fingerprint": "dac1cfd9ca404611439c6817ac197238",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 3
   },
   "rust-02-challenge": {
     "fingerprint": "736b6a28d4bcb3db099a1bfcf816a9be",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 5
   },
   "rust-02-debug": {
     "fingerprint": "5b33f06a3651360324d931cd3d7c9998",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 3
   },
   "rust-03-challenge": {
     "fingerprint": "857c73b73d75860f97da5277e86115e7",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 6
   },
   "rust-03-debug": {
     "fingerprint": "ee4e316c2292e87d96fcc0d00be2c71b",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 3
   },
   "rust-04-challenge": {
     "fingerprint": "6974d9c1f97ec4c893fbae9301ecfc7c",
-    "verifiedAt": "2026-12-05T21:37:23.979Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 6
   },
   "rust-04-debug": {
     "fingerprint": "24534e2557c730508ccd9cf537d6e858",
-    "verifiedAt": "2026-12-05T21:37:23.979Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
+    "tests": 4
+  },
+  "rust-05-challenge": {
+    "fingerprint": "912aeb720ed60c610176acb6815140cc",
+    "verifiedAt": "2026-12-05T21:45:00.766Z",
+    "tests": 5
+  },
+  "rust-05-debug": {
+    "fingerprint": "cfa8b188eedc4a03afbf111779127472",
+    "verifiedAt": "2026-12-05T21:45:00.766Z",
     "tests": 4
   },
   "ts-01-challenge": {
     "fingerprint": "692ee420c597377ba3a9be6eafd172d1",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 7
   },
   "ts-01-debug": {
     "fingerprint": "70aca91211c4aadfb9829f9dcbbc4d9c",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 6
   },
   "ts-02-challenge": {
     "fingerprint": "8f7773bd43d92dde61740847a4c224a4",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 6
   },
   "ts-02-debug": {
     "fingerprint": "7c33dc23bb712aeb04d02e5302c6616b",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 5
   },
   "ts-03-challenge": {
     "fingerprint": "9d0a496a731a3130f2b11692caf0cdec",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 6
   },
   "ts-03-debug": {
     "fingerprint": "ec525132adf9e6bf2ee7c51532b363d9",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 5
   },
   "ts-04-challenge": {
     "fingerprint": "2d65bba3b52b036282f2ec8fc2b1e52a",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 5
   },
   "ts-04-debug": {
     "fingerprint": "be36c49b62df4d17d8359877824b5a8c",
-    "verifiedAt": "2026-12-05T21:36:05.967Z",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 4
+  },
+  "ts-05-challenge": {
+    "fingerprint": "e9fbd69d11a276c497a0049467c7ccf3",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
+    "tests": 6
+  },
+  "ts-05-debug": {
+    "fingerprint": "d49b573b3db1139e88b9e06be5a16de2",
+    "verifiedAt": "2026-12-05T21:42:16.510Z",
+    "tests": 5
   }
 }
