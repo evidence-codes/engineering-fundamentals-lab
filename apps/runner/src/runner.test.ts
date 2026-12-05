@@ -157,3 +157,13 @@ test('HTTP server authenticates, validates and runs through the sandbox', async 
   assert.equal(health.json().exercises, 1);
   await app.close();
 });
+
+test('unused @ts-expect-error in hidden tests is explained as an unmet type contract', async () => {
+  const { explainTypeContracts, parseTscDiagnostics } = await import('./parsers.ts');
+  const source = "import x from './solution';\n// @ts-expect-error 'colour' is not a setting\nconst t = 1;";
+  const [diagnostic] = explainTypeContracts(parseTscDiagnostics("hidden.test.ts(2,1): error TS2578: Unused '@ts-expect-error' directive."), source);
+  assert.equal(diagnostic.file, 'hidden tests');
+  assert.match(diagnostic.message, /^Type contract not met: 'colour' is not a setting\./);
+  const [own] = explainTypeContracts(parseTscDiagnostics('solution.ts(3,5): error TS2322: Type mismatch.'), source);
+  assert.equal(own.message, 'TS2322: Type mismatch.');
+});

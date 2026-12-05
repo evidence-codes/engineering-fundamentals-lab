@@ -105,6 +105,23 @@ export function parseTscDiagnostics(text: string): Diagnostic[] {
   return diagnostics;
 }
 
+/**
+ * Hidden TypeScript tests state compile-time contracts as `// @ts-expect-error <description>` lines.
+ * When the learner's types are too permissive, tsc reports TS2578 ("Unused '@ts-expect-error'
+ * directive") inside a file the learner cannot see. Rewrite those into the contract they describe.
+ */
+export function explainTypeContracts(diagnostics: Diagnostic[], testSource: string): Diagnostic[] {
+  const lines = testSource.split('\n');
+  return diagnostics.map(d => {
+    if (d.file !== 'hidden tests' || !d.message.startsWith('TS2578')) return d;
+    const description = lines[d.line - 1]?.match(/@ts-expect-error\s*(.*)$/)?.[1]?.trim();
+    return {
+      ...d,
+      message: `Type contract not met${description ? `: ${description}` : ''}. Your types accept code that should be a compile error — make them as precise as the exercise describes.`,
+    };
+  });
+}
+
 interface NodeResult { name: string; status: 'pass' | 'fail'; nesting: number; message?: string }
 
 export function parseNodeResults(text: string): TestOutcome[] {

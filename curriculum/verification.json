@@ -218,5 +218,15 @@
     "fingerprint": "d49b573b3db1139e88b9e06be5a16de2",
     "verifiedAt": "2026-12-05T21:42:16.510Z",
     "tests": 5
+  },
+  "ts-06-challenge": {
+    "fingerprint": "ce5555e5f28df40689f9581be6c37cb0",
+    "verifiedAt": "2026-12-05T21:49:02.828Z",
+    "tests": 6
+  },
+  "ts-06-debug": {
+    "fingerprint": "58d5058debbfa0f264180602e71a31be",
+    "verifiedAt": "2026-12-05T21:49:02.828Z",
+    "tests": 4
   }
 }

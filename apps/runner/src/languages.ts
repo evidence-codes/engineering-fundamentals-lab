@@ -1,5 +1,5 @@
 import type { Diagnostic, RegistryExercise, TestOutcome } from '@efl/shared';
-import { parseGoBuildErrors, parseGoTestJson, parseNodeResults, parseRustDiagnostics, parseRustTestOutput, parseTscDiagnostics } from './parsers.ts';
+import { parseGoBuildErrors, parseGoTestJson, parseNodeResults, parseRustDiagnostics, parseRustTestOutput, parseTscDiagnostics, explainTypeContracts } from './parsers.ts';
 
 export const RESULTS_MARKER = '__EFL_RESULTS_7f3c__';
 export const COMPILE_FAILED_MARKER = '__EFL_COMPILE_FAILED_7f3c__';
@@ -119,7 +119,8 @@ export function parseRun(exercise: RegistryExercise, learnerCode: string, stdout
   }
   const compileFailed = stdout.includes(COMPILE_FAILED_MARKER);
   const { before, after } = afterLastMarker(stdout, RESULTS_MARKER);
-  const diagnostics = parseTscDiagnostics(before);
-  const display = before.replace(COMPILE_FAILED_MARKER, '').trim();
+  const diagnostics = explainTypeContracts(parseTscDiagnostics(before), exercise.testFiles['hidden.test.ts'] ?? '');
+  const contractNotes = diagnostics.filter(d => d.message.startsWith('Type contract not met')).map(d => d.message);
+  const display = [before.replace(COMPILE_FAILED_MARKER, '').trim(), ...contractNotes].filter(Boolean).join('\n');
   return { compileFailed, diagnostics, tests: compileFailed ? [] : parseNodeResults(after), display: [display, stderr.trim()].filter(Boolean).join('\n') };
 }

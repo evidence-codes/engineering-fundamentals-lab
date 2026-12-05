@@ -59,9 +59,12 @@ export function interpret(exercise: RegistryExercise, code: string, raw: Sandbox
     const plural = count === 1 ? '' : 's';
     // `go test` runs a subset of `go vet` before the tests; its findings appear under a "# [package]" header.
     const vet = exercise.language === 'go' && /^# \[[^\]]+\]$/m.test(parsed.display);
+    const contracts = parsed.diagnostics.filter(d => d.severity === 'error' && d.message.startsWith('Type contract not met')).length;
     const summary = vet
       ? `go vet reported ${count || 'a'} problem${plural}; go test does not run the tests until ${count === 1 || !count ? 'it is' : 'they are'} fixed.`
-      : count ? `Compilation failed with ${count} error${plural}.` : 'Compilation failed. See the output for details.';
+      : contracts > 0 && contracts === count
+        ? `Your code compiles, but ${count} compile-time type contract${plural} ${count === 1 ? 'is' : 'are'} not met, so the tests did not run. See Problems.`
+        : count ? `Compilation failed with ${count} error${plural}.` : 'Compilation failed. See the output for details.';
     return { ...common, status: 'compile_error', tests: [], summary };
   }
   if (parsed.tests.length === 0) {
