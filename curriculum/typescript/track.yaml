@@ -1,15 +1,16 @@
+# Generated from docs/curriculum-architecture.md by scripts/curriculum/sync-roadmap.mjs — do not edit by hand.
 id: typescript
 name: TypeScript
-description: "Type reasoning, narrowing, generics, runtime boundaries and SDK design."
+description: "Explicit modelling, type-system reasoning, runtime boundaries and async application code."
 color: "#3178C6"
-completionStandard: "You should be able to model a domain without falling back to `any`, narrow unknown input safely, design reusable generic functions, distinguish compile-time checks from runtime validation, and explain why a type is or is not assignable."
+completionStandard: "a typed client library with clear public types, safe input/output boundaries, predictable error behaviour, tests, documentation, and examples. Explain where static types end and runtime validation begins."
 units:
-  - title: "TypeScript foundations"
+  - title: "Language and compiler foundations"
     lessons:
-      - { slug: 01-what-typescript-checks-and-what-it, title: "What TypeScript checks and what it does not" }
-      - { slug: 02-setup-compiler-options-and-type-checking, title: "Setup, compiler options, and type checking" }
+      - { slug: 01-typed-functions-and-contracts, title: "Typed functions and contracts" }
+      - { slug: 02-compiler-options-and-strictness, title: "Compiler options and strictness" }
       - { slug: 03-primitive-types-inference-and-annotations, title: "Primitive types, inference, and annotations" }
-      - { slug: 04-null-undefined-and-strict-null-checks, title: "null, undefined, and strict null checks" }
+      - { slug: 04-null-undefined-and-strict-null-checks, title: "Null, undefined, and strict null checks" }
       - { slug: 05-arrays-tuples-and-readonly-data, title: "Arrays, tuples, and readonly data" }
       - { slug: 06-objects-optional-properties-and-excess-property, title: "Objects, optional properties, and excess-property checks" }
       - { slug: 07-functions-parameters-return-types-and-overloads, title: "Functions, parameters, return types, and overloads" }
@@ -42,7 +43,7 @@ units:
       - { slug: 28-node-js-types-and-runtime-boundaries, title: "Node.js types and runtime boundaries" }
       - { slug: 29-runtime-validation-versus-compile-time-types, title: "Runtime validation versus compile-time types" }
       - { slug: 30-api-contracts-and-typed-dtos, title: "API contracts and typed DTOs" }
-  - title: "Engineering quality"
+  - title: "Engineering quality and capstone"
     lessons:
       - { slug: 31-testing-typed-code, title: "Testing typed code" }
       - { slug: 32-compiler-diagnostics-and-debugging-type-errors, title: "Compiler diagnostics and debugging type errors" }

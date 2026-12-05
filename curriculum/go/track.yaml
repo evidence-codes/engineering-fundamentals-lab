@@ -1,19 +1,20 @@
+# Generated from docs/curriculum-architecture.md by scripts/curriculum/sync-roadmap.mjs — do not edit by hand.
 id: go
 name: Go
-description: "Explicit errors, composition, the standard library and concurrency for backend services."
+description: "Language fundamentals, explicit errors, the standard library, concurrency and backend systems."
 color: "#00ADD8"
-completionStandard: "Build a service with clear package boundaries, explicit errors, tests, cancellation, graceful shutdown, bounded concurrency, persistence, and operational visibility. Explain data ownership and concurrency safety in your implementation."
+completionStandard: "clear package boundaries, explicit errors, persistence, bounded concurrency, retries, cancellation, graceful shutdown, tests, and operational visibility."
 units:
   - title: "Language foundations"
     lessons:
-      - { slug: 01-design-goals-toolchain-and-layout, title: "Go's design goals, toolchain, and project layout" }
+      - { slug: 01-functions-multiple-returns-and-errors, title: "Functions, multiple returns, and errors" }
       - { slug: 02-packages-main-and-program-execution, title: "Packages, main, and program execution" }
       - { slug: 03-variables-constants-and-short-declarations, title: "Variables, constants, and short declarations" }
       - { slug: 04-built-in-types-and-zero-values, title: "Built-in types and zero values" }
       - { slug: 05-operators-and-conversions, title: "Operators and conversions" }
       - { slug: 06-conditions-and-switch-statements, title: "Conditions and switch statements" }
       - { slug: 07-loops-and-control-flow, title: "Loops and control flow" }
-      - { slug: 08-functions-and-multiple-return-values, title: "Functions and multiple return values" }
+      - { slug: 08-function-values-and-closures, title: "Function values and closures" }
       - { slug: 09-scope-shadowing-and-lifetime, title: "Scope, shadowing, and lifetime" }
       - { slug: 10-pointers-and-mutation, title: "Pointers and mutation" }
   - title: "Data and composition"
@@ -50,7 +51,7 @@ units:
       - { slug: 36-wait-groups-and-worker-pools, title: "Wait groups and worker pools" }
       - { slug: 37-context-cancellation-and-graceful-shutdown, title: "Context cancellation and graceful shutdown" }
       - { slug: 38-race-detection-and-concurrency-testing, title: "Race detection and concurrency testing" }
-  - title: "Production systems"
+  - title: "Production systems and capstone"
     lessons:
       - { slug: 39-rest-api-design-and-middleware, title: "REST API design and middleware" }
       - { slug: 40-postgresql-access-and-transaction-boundaries, title: "PostgreSQL access and transaction boundaries" }

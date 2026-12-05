@@ -1,70 +1,92 @@
 ---
 id: go-02
 title: Packages, main, and program execution
-minutes: 55
+minutes: 75
 prerequisites: [go-01]
+status: draft
 ---
 
 ## Objectives
 
-- Trace the order in which a Go program initialises: imported packages, package-level variables, `init` functions, then `main`.
-- Explain what `os.Exit` does to deferred calls and why exit codes matter to the caller of a program.
-- Structure a command-line program so its logic lives in a testable `run` function that receives its arguments and output streams.
-- Write to `stdout` and `stderr` through `io.Writer` values instead of global state.
+- Explain how modules, packages and directories relate, and how capitalisation controls what a package exports.
+- Use the core toolchain — `go run`, `go build`, `go test`, `go vet`, `gofmt`, `go mod tidy` — and say what each one verifies.
+- Trace the order in which a program initialises: imported packages, package-level variables, `init` functions, then `main`.
+- Explain what `os.Exit` does to deferred calls, and structure a command-line program around a testable `run` function that receives its arguments and output streams.
+
+## Recall before reading
+
+- In Go, how does code in one package call a function defined in another? What decides whether it is allowed to?
+- What exit code does a program return when `main` simply returns? Who reads exit codes, and why do they care?
+- Name two Go toolchain commands you have used and what you think each one checks.
 
 ## Why this matters
 
-Every Go service and tool starts in `package main`, and most of them start badly: logic written directly in `main`, reading `os.Args` and printing with `fmt.Println`. That code cannot be tested without spawning a process, and its error handling is usually "print something and exit 0". Understanding how execution actually begins — and separating *wiring* from *behaviour* — is the first step to programs that are both testable and honest with their callers.
+Go was designed so that large codebases, worked on by many engineers, stay fast to build and easy to read. The rules that seem strict at first — unused imports are errors, one formatting style, visibility by capitalisation — all serve that goal. And every Go service or tool starts in `package main`, where most programs start badly: logic written directly in `main`, reading `os.Args` and printing with `fmt.Println`. That code cannot be tested without spawning a process, and its error handling is often "print something and exit 0". Understanding packages, the toolchain and how execution begins lets you write programs that are idiomatic, testable and honest with their callers.
 
 ## Explanation
 
-### How a program starts
+### Modules, packages and directories
 
-1. The runtime initialises every imported package, dependencies first. Each package is initialised exactly once, no matter how many packages import it.
-2. Within a package, **package-level variables** are initialised in dependency order (a variable that depends on another is initialised after it), then every `init()` function runs in the order the files are presented to the compiler.
-3. Finally `main.main()` runs. When it returns, the program exits with status `0` — *even if goroutines are still running*.
+- A **module** is a tree of Go code with a `go.mod` file at its root. `go.mod` names the module (its import path), the Go version, and its dependencies.
+- A **package** is one directory. Every `.go` file in the directory starts with the same `package` clause.
+- A package named `main` with a `func main()` builds an executable. Any other name builds a library.
+- **Exported** identifiers start with an upper-case letter (`Greet`, `Config`, a struct field `ID`). Lower-case identifiers are visible only inside their package. There are no `public`/`private` keywords.
+- A directory named `internal/` can only be imported by code rooted at its parent. The toolchain enforces this, so it is a real boundary.
 
-```go
-var config = loadConfig() // runs before init and main
-
-func init() { log.SetPrefix("svc ") } // may appear several times per package
-
-func main() { /* starts here */ }
+```
+myservice/
+  go.mod            module example.com/myservice
+  cmd/api/main.go   package main — wiring only
+  internal/orders/  package orders
+  internal/store/   package store
 ```
 
-`init` is useful for registering things (drivers, codecs) but hides control flow. Prefer explicit construction in `main`.
+### The toolchain
+
+| Command | What it does | What it proves |
+|---|---|---|
+| `go run .` | compiles to a temporary binary and runs it | the program builds and starts |
+| `go build ./...` | compiles every package | the code is type-correct |
+| `go test ./...` | builds and runs `TestXxx` functions | behaviour matches the tests |
+| `go vet ./...` | static analysis for suspicious constructs | e.g. a `Printf` verb matches its argument |
+| `gofmt -l .` | lists files whose layout differs from the standard | formatting is canonical |
+| `go mod tidy` | adds missing and removes unused requirements | `go.mod` matches the imports |
+
+Unused imports and unused local variables are **compile errors**, not warnings: the compiler never reads code it does not need, and dead dependencies cannot accumulate. `go test` also runs a subset of `vet` checks first, so a `Printf` with the wrong verb fails the test run. The IDE in this course behaves the same way.
+
+### How a program starts
+
+1. The runtime initialises every imported package, dependencies first, each exactly once.
+2. Within a package, **package-level variables** are initialised in dependency order, then each `init()` function runs (in the order the files are presented to the compiler).
+3. `main.main()` runs. When it returns, the process exits with status `0` — even if goroutines are still running.
+
+`init` is useful for registration but hides control flow; prefer explicit construction in `main`.
 
 ### Exit codes and `os.Exit`
 
-Shells, CI systems and container orchestrators read a process's exit code: `0` means success, anything else failure. By convention `1` is a general error and `2` a usage error (bad flags or arguments).
-
-`os.Exit(code)` terminates the process **immediately**: deferred functions do **not** run. That makes this pattern dangerous:
+Shells, CI systems and container orchestrators read exit codes: `0` is success; by convention `1` is a general error and `2` a usage error. `os.Exit(code)` terminates the process **immediately**, so deferred functions do **not** run:
 
 ```go
-func main() {
-	f, _ := os.Create("out.txt")
-	defer f.Close() // never runs if os.Exit is called below
-	if err := work(f); err != nil {
-		os.Exit(1)
-	}
+f, _ := os.Create("out.txt")
+defer f.Close() // skipped if os.Exit is called below
+if err := work(f); err != nil {
+	os.Exit(1)
 }
 ```
 
 ### The `run` pattern
 
-Keep `main` tiny and move everything into a function whose inputs and outputs are explicit:
+Keep `main` tiny and move everything into a function with explicit inputs and outputs:
 
 ```go
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
-func run(args []string, stdout, stderr io.Writer) int {
-	// parse args, do work, write output, return an exit code
-}
+func run(args []string, stdout, stderr io.Writer) int { … }
 ```
 
-`io.Writer` is an interface with one method, `Write([]byte) (int, error)`. `os.Stdout` implements it, and so does `*bytes.Buffer`, which is what a test passes in. `fmt.Fprintln(stdout, ...)` writes to whichever writer you were given. Because `run` returns the code instead of calling `os.Exit`, its deferred calls always run, and a test can assert on both the output and the code.
+`io.Writer` is an interface with one method, `Write([]byte) (int, error)`. `os.Stdout` implements it, and so does `*bytes.Buffer`, which a test passes in. Because `run` returns a code instead of calling `os.Exit`, its deferred calls always run, and a test can check the output, the error output and the code.
 
 ## Worked example
 
@@ -90,30 +112,61 @@ func run(args []string, stdout, stderr io.Writer) int {
 }
 ```
 
-**Reasoning.** Errors go to `stderr` so that `sum 1 x > result.txt` does not put an error message into the result file. Normal output goes to `stdout`. The function returns `2` for misuse, which scripts can distinguish from a successful `0`. A test can call `run([]string{"1", "x"}, &out, &errOut)` and check all three outcomes without starting a process. `%q` quotes the bad argument, which makes empty strings and spaces visible in the message.
+**Line-by-line reasoning.**
+
+- The length check comes first, so later code can never index an empty slice.
+- Errors go to `stderr` so that `sum 1 x > result.txt` does not put an error message into the result file; results go to `stdout`.
+- `strconv.Atoi` returns `(int, error)`; the error is checked before `n` is used — the pattern from lesson 1.
+- `%q` quotes the bad argument, which makes empty strings and spaces visible.
+- The function returns `2` for misuse, which scripts can distinguish from `0`, and nothing in it touches global process state, so a test can drive every path.
 
 ## Guided practice
 
-1. Read the challenge starter: `main` is already written. Do not change it; all work happens in `run`.
-2. Handle the "no arguments" case first, then the `greet` command, then unknown commands. Run the tests after each step and watch one more test turn green.
-3. For `repeat`, use `strconv.Atoi` and check its error before using the number. Decide which exit code a negative count deserves (the specification tells you).
+1. **Guided exercise (greeting package).** Read the starter and identify which identifiers are exported. Implement `Greet`, then deliberately indent one line with spaces and run: read the formatting failure, fix it, rerun. Add an unused import, run, note the file, line and column in the diagnostic, then remove it.
+2. **Challenge (testable CLI).** `main` is already written; all work happens in `run`. Handle "no arguments" first, then `greet`, then unknown commands, then `repeat`. Run after each step and watch one more test pass.
+3. **Debugging.** In "the CLI nobody could test", list every place the function reads or writes global process state before changing anything. In "the report that will not build", fix one toolchain layer at a time.
 
 ## Common mistakes
 
-- **Calling `os.Exit` deep inside the program.** It skips every `defer`, including file closes and flushes. Return an error or code instead and exit once, in `main`.
-- **Printing errors to stdout.** Output meant for humans about failures belongs on `stderr`.
-- **Reading `os.Args` inside logic.** `os.Args[0]` is the program name; tests cannot control it. Pass arguments in.
-- **Relying on `init` order across files.** It depends on file order given to the compiler; make dependencies explicit instead.
-- **Returning from `main` while goroutines still work.** The program exits immediately; wait for them (Unit 4).
+- **Treating `go vet` findings as optional.** In `go test` the printf and several other checks fail the build.
+- **Leaving an unused variable or import "for later".** Go refuses to compile it. It is tempting because other languages only warn.
+- **Calling `os.Exit` deep inside the program.** It skips every `defer`, including file closes and buffered-writer flushes.
+- **Printing errors to stdout.** Error output belongs on `stderr`, where it does not corrupt piped results.
+- **Reading `os.Args` inside logic.** In a test binary it contains test flags; pass arguments in instead.
+- **Naming packages `utils` or `common`.** Name packages for what they provide (`orders`, `store`), and export only what another package needs.
+
+## Cross-language connection
+
+TypeScript modules export explicitly with `export`; Go exports by capitalisation; Rust uses `pub` (lesson 18). Node.js exposes `process.exitCode` and `process.exit()`, which — like `os.Exit` — ends the process without waiting for pending work, so the same "return a code, exit once at the top" structure applies there.
 
 ## Trace before running
 
-### What does this program print, in order?
+### `go test` is run on this package. Does it build? If not, which tool reports the problem?
+
+```go
+package lab
+
+import (
+	"fmt"
+	"strings"
+)
+
+func Label(count int) string {
+	return fmt.Sprintf("%s items", count)
+}
+```
+
+**Answer.** The compiler rejects it first: `"strings" imported and not used`. Remove that import and it compiles, but the vet checks that `go test` runs report `fmt.Sprintf format %s has arg count of wrong type int`, which also fails the run. The fix is `%d`. The two problems are reported one layer at a time.
+
+### What does this program print, in order, and what is the exit code when run without arguments?
 
 ```go
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"os"
+)
 
 var a = initA()
 
@@ -121,14 +174,6 @@ func initA() int { fmt.Println("var a"); return 1 }
 
 func init() { fmt.Println("init", a) }
 
-func main() { fmt.Println("main") }
-```
-
-**Answer.** `var a`, then `init 1`, then `main`. Package-level variables are initialised before any `init` function, and `init` runs before `main`. That is why `init` already sees `a == 1`.
-
-### What is the exit code, and is `cleanup` printed?
-
-```go
 func main() {
 	defer fmt.Println("cleanup")
 	if len(os.Args) < 2 {
@@ -138,16 +183,16 @@ func main() {
 }
 ```
 
-**Answer.** Run without arguments, it prints `missing argument` to stderr and exits with status `2`. `cleanup` is **not** printed: `os.Exit` ends the process without running deferred calls. With the `run` pattern, the deferred call would run because `run` returns normally before `main` calls `os.Exit`.
+**Answer.** `var a`, `init 1`, then `missing argument` (on stderr), and the exit code is `2`. Package-level variables initialise before `init`, which runs before `main`. `cleanup` is **not** printed, because `os.Exit` ends the process without running deferred calls.
 
 ## Explain-back
 
-- Describe the order of initialisation in a Go program, from imported packages to `main`, and explain one risk of putting work in `init`.
-- Explain why `os.Exit` skips deferred functions and how the `run` pattern avoids the problem.
-- Why should a command-line program write errors to `stderr` and return non-zero exit codes? Who consumes those signals?
+- Describe the difference between a module, a package and a directory, using a service with `cmd/` and `internal/` as your example. Where do capitalisation and `internal/` each draw a boundary?
+- A teammate says "`go vet` is just a linter, we can ignore it". Explain what `go test` does with vet findings and give one bug vet catches that the compiler does not.
+- Explain why `os.Exit` skips deferred functions and how the `run` pattern avoids the problem. What does it make testable that was not testable before?
 
 ## Review
 
-- immediate: Write a `main` and `run(args []string, stdout, stderr io.Writer) int` skeleton from memory, including a usage error.
-- 1d: Predict the output order of a program with two package-level variables, an `init` and `main`, then explain why.
-- 7d: Explain to a teammate how you would test a CLI that currently uses `fmt.Println` and `os.Exit` throughout, and list the refactoring steps.
+- immediate: Write a `main` and `run(args []string, stdout, stderr io.Writer) int` skeleton from memory, including a usage error with exit code 2.
+- 1d: List the six toolchain commands from this lesson and one thing each verifies. Then predict the output order of a program with two package-level variables, an `init` and `main`.
+- 7d: Explain how you would refactor a CLI that uses `fmt.Println` and `os.Exit` throughout so that it can be unit-tested, and list the steps in order.

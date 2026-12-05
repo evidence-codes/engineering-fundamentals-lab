@@ -2,6 +2,20 @@ import type { Language, TrackId } from './protocol.ts';
 
 /** Public (browser-safe) curriculum shapes. Never contains hidden tests or solutions. */
 export type ExerciseKind = 'guided' | 'challenge' | 'debug';
+
+/**
+ * Release states from docs/curriculum-architecture.md. A lesson is only "published" when it has
+ * been reviewed AND every exercise is IDE-connected AND runner-verified.
+ */
+export type AuthoringStatus = 'draft' | 'reviewed';
+export type ReleaseState = 'outlined' | 'draft' | 'ide-connected' | 'runner-verified' | 'reviewed' | 'published';
+
+export interface LessonRelease {
+  authoring: AuthoringStatus;
+  ideConnected: boolean;
+  runnerVerified: boolean;
+  state: ReleaseState;
+}
 export type ReviewWhen = 'immediate' | '1d' | '7d' | '30d';
 
 export interface PublicExercise {
@@ -18,6 +32,8 @@ export interface PublicExercise {
   /** Names of the hidden tests (the test code itself stays on the runner). */
   testNames: string[];
   successFeedback: string;
+  /** True when the verifier recorded this exact starter/solution/test content as passing/failing correctly. */
+  runnerVerified: boolean;
 }
 
 export interface PublicLesson {
@@ -30,6 +46,9 @@ export interface PublicLesson {
   minutes: number;
   prerequisites: { id: string; title: string }[];
   objectives: string[];
+  /** Diagnostic questions answered before reading. */
+  recall: string[];
+  release: LessonRelease;
   /** Lesson body in Markdown. */
   body: string;
   trace: { prompt: string; code: string; answer: string }[];
@@ -43,8 +62,9 @@ export interface RoadmapEntry {
   slug: string;
   title: string;
   unit: string;
-  /** Present when the lesson has been authored and verified. */
+  /** Present when the lesson has been written and is IDE-connected. */
   lessonId?: string;
+  state: ReleaseState;
 }
 
 export interface PublicTrack {
@@ -56,7 +76,16 @@ export interface PublicTrack {
   completionStandard: string;
   roadmap: RoadmapEntry[];
   plannedLessonCount: number;
+  /** Lessons with content and IDE exercises (any state beyond outlined). */
+  writtenLessonCount: number;
+  runnerVerifiedLessonCount: number;
   publishedLessonCount: number;
+}
+
+export interface ReferenceSolution {
+  code: string;
+  /** Explanation, trade-offs and alternatives (Markdown). */
+  notes: string;
 }
 
 export interface PublicCurriculum {

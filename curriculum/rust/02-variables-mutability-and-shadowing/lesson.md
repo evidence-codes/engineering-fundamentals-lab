@@ -3,6 +3,7 @@ id: rust-02
 title: Variables, mutability, and shadowing
 minutes: 45
 prerequisites: [rust-01]
+status: draft
 ---
 
 ## Objectives
@@ -11,6 +12,12 @@ prerequisites: [rust-01]
 - Distinguish shadowing (a new binding with the same name) from mutation (changing the value of an existing binding).
 - Use shadowing to transform a value through several types without inventing new names.
 - Declare constants with `const` and explain how they differ from `let` bindings.
+
+## Recall before reading
+
+- In TypeScript, what is the difference between `const` and `let`? Does `const` make an object immutable?
+- Predict: can you declare two variables with the same name in the same function in Rust? What would be the point?
+- Where in your own code has a variable changed value in a way that surprised you later?
 
 ## Why this matters
 
@@ -115,6 +122,10 @@ fn count_clamped(inputs: &[&str]) -> usize {
 - **Expecting a shadow inside a block to survive the block.** It ends at the closing brace.
 - **Confusing shadowing with mutation in loops.** `let total = total + x;` inside a loop body creates a new binding each iteration that disappears at the end of that iteration — the outer `total` never changes.
 - **Declaring constants with `let`.** Values used as fixed configuration belong in `const`, with a type, at module level.
+
+## Cross-language connection
+
+TypeScript's `const` prevents *reassignment* of a binding but not mutation of the object it points to (`const arr = []; arr.push(1)` is fine). Rust's immutability is deeper: without `mut`, you cannot change the value through that binding at all, including pushing to a `Vec`. Go has no immutable local variables apart from compile-time `const`s, and shadowing in Go (lesson 9) is a frequent source of bugs rather than an idiom.
 
 ## Trace before running
 

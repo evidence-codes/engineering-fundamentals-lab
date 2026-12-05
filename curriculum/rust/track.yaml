@@ -1,15 +1,16 @@
+# Generated from docs/curriculum-architecture.md by scripts/curriculum/sync-roadmap.mjs — do not edit by hand.
 id: rust
 name: Rust
-description: "Ownership, borrowing, lifetimes, traits, safe concurrency and systems programming."
+description: "Ownership, borrowing, lifetimes, safe systems programming, async and performance."
 color: "#D97706"
-completionStandard: "You should be able to explain ownership, borrowing, lifetimes, error propagation, and thread-safety constraints; use async deliberately; and identify the safety contract around any unsafe or foreign-function boundary."
+completionStandard: "a constrained task runner with explicit resource ownership, safe process execution, cancellation, bounded concurrency, robust errors, tests, and documented safety boundaries."
 units:
   - title: "Syntax and core types"
     lessons:
-      - { slug: 01-rust-goals-toolchain-cargo-and-project, title: "Rust goals, toolchain, Cargo, and project structure" }
+      - { slug: 01-functions-string-slices-and-owned-strings, title: "Functions, string slices, and owned strings" }
       - { slug: 02-variables-mutability-and-shadowing, title: "Variables, mutability, and shadowing" }
       - { slug: 03-scalar-and-compound-types, title: "Scalar and compound types" }
-      - { slug: 04-functions-and-expressions, title: "Functions and expressions" }
+      - { slug: 04-functions-statements-and-expressions, title: "Functions, statements, and expressions" }
       - { slug: 05-control-flow-and-loops, title: "Control flow and loops" }
       - { slug: 06-ownership-values-and-moves, title: "Ownership: values and moves" }
       - { slug: 07-clone-copy-and-stack-versus-heap, title: "Clone, Copy, and stack versus heap intuition" }

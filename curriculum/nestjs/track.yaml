@@ -1,16 +1,17 @@
+# Generated from docs/curriculum-architecture.md by scripts/curriculum/sync-roadmap.mjs — do not edit by hand.
 id: nestjs
 name: NestJS
-description: "Dependency injection, request lifecycle, validation, security and production backend architecture."
+description: "Framework internals, dependency injection, API architecture, persistence, security and operations."
 color: "#E0234E"
-completionStandard: "Build a tested API with explicit module boundaries, validated inputs, authentication and authorization, transaction-safe persistence, robust integrations, observability, and tenant isolation verified by adversarial tests."
+completionStandard: "tested API with explicit module boundaries, validated inputs, authentication and authorization, transaction-safe persistence, robust integrations, observability, and tenant isolation verified by adversarial tests."
 units:
   - title: "Framework foundations"
     lessons:
-      - { slug: 01-nestjs-architecture-and-request-lifecycle, title: "NestJS architecture and request lifecycle" }
-      - { slug: 02-cli-application-bootstrap-and-configuration, title: "CLI, application bootstrap, and configuration" }
-      - { slug: 03-modules-and-feature-boundaries, title: "Modules and feature boundaries" }
-      - { slug: 04-controllers-routes-and-route-parameters, title: "Controllers, routes, and route parameters" }
-      - { slug: 05-providers-and-dependency-injection, title: "Providers and dependency injection" }
+      - { slug: 01-providers-and-dependency-injection, title: "Providers and dependency injection" }
+      - { slug: 02-nestjs-architecture-and-request-lifecycle, title: "NestJS architecture and request lifecycle" }
+      - { slug: 03-cli-application-bootstrap-and-configuration, title: "CLI, application bootstrap, and configuration" }
+      - { slug: 04-modules-and-feature-boundaries, title: "Modules and feature boundaries" }
+      - { slug: 05-controllers-routes-and-route-parameters, title: "Controllers, routes, and route parameters" }
       - { slug: 06-services-and-separation-of-responsibilities, title: "Services and separation of responsibilities" }
       - { slug: 07-dtos-and-request-contracts, title: "DTOs and request contracts" }
       - { slug: 08-pipes-and-validation, title: "Pipes and validation" }

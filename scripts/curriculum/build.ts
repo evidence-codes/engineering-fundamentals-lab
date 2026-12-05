@@ -12,7 +12,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import type { PublicCurriculum, PublicExercise, PublicLesson, PublicTrack, RegistryExercise, RunnerRegistry } from '../../packages/shared/src/curriculum.ts';
+import type { LessonRelease, PublicCurriculum, PublicExercise, PublicLesson, PublicTrack, ReferenceSolution, RegistryExercise, RunnerRegistry } from '../../packages/shared/src/curriculum.ts';
+import { exerciseFingerprint, loadVerificationRecord } from './verification.ts';
 import {
   EDITABLE_FILE, FILE_EXT, HIDDEN_TEST_FILE, TRACK_LANGUAGE, TRACK_PREFIX,
   exerciseBodySchema, exerciseSchema, lessonFrontmatterSchema, lessonStructuredSchema, trackSchema,
@@ -41,7 +42,7 @@ function splitFrontmatter(source: string, where: string): { data: unknown; body:
 }
 
 /** Sections of lesson.md that are rendered as interactive blocks rather than prose. */
-const STRUCTURED = ['Objectives', 'Trace before running', 'Explain-back', 'Review'];
+const STRUCTURED = ['Objectives', 'Recall before reading', 'Trace before running', 'Explain-back', 'Review'];
 const REQUIRED_PROSE = ['Why this matters', 'Explanation', 'Worked example', 'Guided practice', 'Common mistakes'];
 
 function parseLessonBody(body: string, where: string) {
@@ -54,6 +55,7 @@ function parseLessonBody(body: string, where: string) {
   const prose = sections.filter(s => !STRUCTURED.includes(s.heading)).map(s => `## ${s.heading}\n\n${s.content}`).join('\n\n');
   const structured = lessonStructuredSchema.safeParse({
     objectives: parseList(get('Objectives')),
+    recall: parseList(get('Recall before reading')),
     trace: parseTraces(get('Trace before running')),
     explainBack: parseList(get('Explain-back')),
     review: parseReview(get('Review')),
@@ -74,6 +76,7 @@ function parseExercise(source: string, where: string) {
     instructions: preamble,
     hints: parseList(sections.find(s => s.heading === 'Hints')?.content ?? ''),
     successFeedback: sections.find(s => s.heading === 'On success')?.content ?? '',
+    solutionNotes: sections.find(s => s.heading === 'Solution notes')?.content ?? '',
   });
   if (!parsed.success) { fail(where, parsed.error.issues.map(i => `${i.path.join('.')}: ${i.message}`).join('; ')); return undefined; }
   return { ...meta.data, ...parsed.data };
@@ -84,7 +87,8 @@ function read(path: string): string { return readFileSync(path, 'utf8'); }
 export function buildCurriculum() {
   const curriculum: PublicCurriculum = { generatedAt: new Date().toISOString(), tracks: [], lessons: [] };
   const registry: RunnerRegistry = { generatedAt: curriculum.generatedAt, exercises: {} };
-  const solutions: Record<string, string> = {};
+  const solutions: Record<string, ReferenceSolution> = {};
+  const verification = loadVerificationRecord();
   const lessonTitles = new Map<string, string>();
   const pendingPrereqs: { lesson: PublicLesson; ids: string[] }[] = [];
 
@@ -101,7 +105,8 @@ export function buildCurriculum() {
 
     const publicTrack: PublicTrack = {
       id: trackId, name: track.name, description: track.description, color: track.color, language,
-      completionStandard: track.completionStandard, roadmap: [], plannedLessonCount: 0, publishedLessonCount: 0,
+      completionStandard: track.completionStandard, roadmap: [], plannedLessonCount: 0,
+      writtenLessonCount: 0, runnerVerifiedLessonCount: 0, publishedLessonCount: 0,
     };
     const roadmapSlugs = new Set<string>();
     let expectedNumber = 1;
@@ -111,7 +116,7 @@ export function buildCurriculum() {
         if (number !== expectedNumber) fail(trackPath, `lesson ${entry.slug} is out of sequence (expected ${String(expectedNumber).padStart(2, '0')})`);
         expectedNumber += 1;
         roadmapSlugs.add(entry.slug);
-        publicTrack.roadmap.push({ number, slug: entry.slug, title: entry.title, unit: unit.title });
+        publicTrack.roadmap.push({ number, slug: entry.slug, title: entry.title, unit: unit.title, state: 'outlined' });
       }
     }
     publicTrack.plannedLessonCount = publicTrack.roadmap.length;
@@ -134,7 +139,8 @@ export function buildCurriculum() {
 
       const lesson: PublicLesson = {
         id: fm.data.id, track: trackId, number: roadmapEntry.number, slug, title: fm.data.title, unit: roadmapEntry.unit,
-        minutes: fm.data.minutes, prerequisites: [], objectives: content.objectives, body: content.prose,
+        minutes: fm.data.minutes, prerequisites: [], objectives: content.objectives, recall: content.recall, body: content.prose,
+        release: { authoring: fm.data.status, ideConnected: false, runnerVerified: false, state: 'draft' },
         trace: content.trace, explainBack: content.explainBack, review: content.review, exercises: [],
       };
 
@@ -167,9 +173,11 @@ export function buildCurriculum() {
         const id = `${fm.data.id}-${dirName}`;
         if (registry.exercises[id]) fail(exWhere, `duplicate exercise id ${id}`);
         const editableFile = EDITABLE_FILE[language];
+        const fingerprint = exerciseFingerprint({ starter, solution, tests, crates: meta.data.crates });
         const publicExercise: PublicExercise = {
           id, lessonId: lesson.id, track: trackId, kind: meta.data.kind, title: meta.data.title, language, editableFile,
           instructions: meta.data.instructions, hints: meta.data.hints, starter, testNames, successFeedback: meta.data.successFeedback.trim(),
+          runnerVerified: verification[id]?.fingerprint === fingerprint,
         };
         lesson.exercises.push(publicExercise);
         registry.exercises[id] = {
@@ -177,17 +185,28 @@ export function buildCurriculum() {
           crates: meta.data.crates,
           limits: { ...DEFAULT_LIMITS[language], ...meta.data.limits },
         } satisfies RegistryExercise;
-        solutions[id] = solution;
+        solutions[id] = { code: solution, notes: meta.data.solutionNotes };
       }
       if (lesson.exercises.length === 0) fail(where, 'a published lesson must have at least one IDE exercise');
       if (!lesson.exercises.some(e => e.kind === 'challenge')) fail(where, 'a published lesson needs an independent challenge exercise');
       if (!lesson.exercises.some(e => e.kind === 'debug')) fail(where, 'a published lesson needs a debugging exercise');
 
+      const ideConnected = lesson.exercises.length > 0;
+      const runnerVerified = ideConnected && lesson.exercises.every(e => e.runnerVerified);
+      const reviewed = fm.data.status === 'reviewed';
+      const release: LessonRelease = {
+        authoring: fm.data.status, ideConnected, runnerVerified,
+        state: reviewed && runnerVerified ? 'published' : reviewed ? 'reviewed' : runnerVerified ? 'runner-verified' : ideConnected ? 'ide-connected' : 'draft',
+      };
+      lesson.release = release;
+      roadmapEntry.state = release.state;
       roadmapEntry.lessonId = lesson.id;
+      publicTrack.writtenLessonCount += 1;
+      if (runnerVerified) publicTrack.runnerVerifiedLessonCount += 1;
+      if (release.state === 'published') publicTrack.publishedLessonCount += 1;
       lessonTitles.set(lesson.id, lesson.title);
       pendingPrereqs.push({ lesson, ids: fm.data.prerequisites });
       curriculum.lessons.push(lesson);
-      publicTrack.publishedLessonCount += 1;
     }
     curriculum.tracks.push(publicTrack);
   }
@@ -211,7 +230,11 @@ if (isMain) {
     process.exit(1);
   }
   const exerciseCount = Object.keys(registry.exercises).length;
-  for (const track of curriculum.tracks) console.log(`${track.name.padEnd(11)} ${String(track.publishedLessonCount).padStart(3)} / ${track.plannedLessonCount} lessons published`);
+  for (const track of curriculum.tracks) {
+    console.log(`${track.name.padEnd(11)} ${String(track.writtenLessonCount).padStart(3)} / ${track.plannedLessonCount} written · ${track.runnerVerifiedLessonCount} runner-verified · ${track.publishedLessonCount} published (reviewed)`);
+  }
+  const unverified = curriculum.lessons.flatMap(l => l.exercises).filter(e => !e.runnerVerified).map(e => e.id);
+  if (unverified.length) console.log(`Not yet runner-verified (run npm run verify:exercises): ${unverified.join(', ')}`);
   console.log(`${exerciseCount} exercises registered`);
   if (!process.argv.includes('--check')) {
     const out = (path: string, value: unknown) => { mkdirSync(resolve(path, '..'), { recursive: true }); writeFileSync(path, JSON.stringify(value)); };

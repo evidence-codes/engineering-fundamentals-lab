@@ -19,6 +19,7 @@ Every line written ends with a newline. Use `fmt.Fprintln` / `fmt.Fprintf` with 
 
 ## Hints
 
+- Concept: the function must behave entirely through its parameters and return value, because that is the only way a test (or another program) can observe it.
 - Check `len(args)` before indexing; `args[0]` on an empty slice panics. A `switch args[0]` with one case per command keeps the structure flat.
 - `strconv.Atoi` returns `(int, error)`. A negative number parses successfully, so it needs its own check.
 - `strings.Repeat` would leave a trailing space. Build a slice of words and use `strings.Join(words, " ")` instead.
@@ -27,3 +28,11 @@ Every line written ends with a newline. Use `fmt.Fprintln` / `fmt.Fprintf` with 
 ## On success
 
 Your program's behaviour, output streams and exit codes are all verifiable from an ordinary unit test — the foundation of every well-tested Go CLI and service entry point.
+
+## Solution notes
+
+`run` handles argument-count errors before indexing so it never panics on short input. The `switch` on the command keeps each command's validation next to its behaviour. For `repeat`, the error check and the negative check share one branch because both are "invalid count" from the user's point of view; `strconv.Atoi` succeeds on `"-1"`, so the range check is necessary.
+
+Building a slice of words and joining with `strings.Join` avoids a trailing separator — `strings.Repeat(word+" ", n)` would leave one, and trimming afterwards would be wrong if the word itself ended in a space.
+
+**Trade-offs and alternatives.** For a real CLI with flags you would use the standard `flag` package (or `flag.NewFlagSet` per subcommand), which produces usage messages and exit code `2` for you. Hand-written parsing is fine for this exercise because the point is the testable shape: arguments in, writers in, exit code out.

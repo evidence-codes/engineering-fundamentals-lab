@@ -26,10 +26,13 @@ export const lessonFrontmatterSchema = z.object({
   title: nonEmpty,
   minutes: z.number().int().min(10).max(240),
   prerequisites: z.array(z.string()).default([]),
-});
+  status: z.enum(['draft', 'reviewed']).default('draft'),
+  reviewedBy: z.string().optional(),
+}).refine(v => v.status !== 'reviewed' || Boolean(v.reviewedBy), { message: 'a reviewed lesson must name its reviewer (reviewedBy)' });
 
 export const lessonStructuredSchema = z.object({
   objectives: z.array(nonEmpty).min(2),
+  recall: z.array(nonEmpty).min(2),
   trace: z.array(z.object({
     prompt: nonEmpty,
     code: nonEmpty,
@@ -54,8 +57,9 @@ export const exerciseSchema = z.object({
 
 export const exerciseBodySchema = z.object({
   instructions: nonEmpty,
-  hints: z.array(nonEmpty).min(2).max(6),
+  hints: z.array(nonEmpty).min(3).max(6),
   successFeedback: nonEmpty,
+  solutionNotes: z.string().trim().min(200, 'solution notes must explain the solution, its trade-offs and alternatives'),
 });
 
 export type TrackFile = z.infer<typeof trackSchema>;
