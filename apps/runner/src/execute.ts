@@ -50,7 +50,8 @@ export function interpret(exercise: RegistryExercise, code: string, raw: Sandbox
   if (raw.outputLimitExceeded) {
     return { ...common, status: 'failed', tests: parsed.tests, summary: 'Your program produced too much output and was stopped. Check for a print statement inside a loop.' };
   }
-  if (raw.exitCode === 137) {
+  const killed = /signal: killed|^Killed$|SIGKILL|out of memory|memory allocation of \d+ bytes failed/m.test(`${raw.stdout}\n${raw.stderr}`);
+  if (raw.exitCode === 137 || (killed && !parsed.tests.some(t => t.passed))) {
     return { ...common, status: 'failed', tests: parsed.tests, summary: `The program was killed, most likely for exceeding the ${exercise.limits.memoryMb} MB memory limit.` };
   }
   if (parsed.compileFailed) {

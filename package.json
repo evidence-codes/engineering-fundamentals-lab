@@ -18,7 +18,8 @@
     "runner:images": "bash scripts/build-images.sh",
     "test": "npm run curriculum:build && npm run test -w packages/shared && npm run test -w apps/runner && npm run test -w apps/web",
     "typecheck": "npm run typecheck -w packages/shared && npm run typecheck -w apps/runner && npm run typecheck -w apps/web",
-    "verify:exercises": "npm run curriculum:build && tsx scripts/verify-exercises.ts"
+    "verify:exercises": "npm run curriculum:build && tsx scripts/verify-exercises.ts",
+    "verify:sandbox": "tsx scripts/sandbox-security-check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
