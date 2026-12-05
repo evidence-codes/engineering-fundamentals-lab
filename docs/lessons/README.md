@@ -1,4 +1,6 @@
-# Day-by-day lessons
+# Lesson outline notes
+
+> **These are short outline notes, not the lessons.** The authoritative, IDE-connected lessons — with exercises, hidden tests, hints, reference solutions and review — live in [`curriculum/`](../../curriculum) and are shown in the web app with their release state. Notes here are kept as topic seeds for authoring.
 
 This index lists lessons that have written teaching material. A roadmap entry is not counted as a completed lesson.
 

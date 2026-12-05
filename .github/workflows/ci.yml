@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Curriculum, types, unit tests, web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validate curriculum (schema, anatomy, prerequisites, roadmap)
+        run: npm run curriculum:check
+      - name: Roadmap is in sync with docs/curriculum-architecture.md
+        run: |
+          node scripts/curriculum/sync-roadmap.mjs
+          git diff --exit-code -- curriculum/*/track.yaml
+      - run: npm run typecheck
+      - run: npm test
+      - name: Production build
+        run: npm run build
+
+  sandbox:
+    name: Sandbox images, exercise verification, security probes, browser journey
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build sandbox images
+        run: npm run runner:images
+      - name: Verify every exercise (reference solution passes, starter does not)
+        run: npm run verify:exercises -- --concurrency=2
+      - name: Committed verification record matches what was just verified
+        run: git diff --exit-code -I '"verifiedAt"' -- curriculum/verification.json
+      - name: Adversarial sandbox checks (network, filesystem, user, limits, cleanup)
+        run: npm run verify:sandbox
+      - name: Browser end-to-end journey
+        env:
+          PORT: 3100
+          RUNNER_PORT: 4318
+          RUNNER_URL: http://127.0.0.1:4318
+        run: |
+          npm install -g playwright@1
+          npx playwright install --with-deps chromium
+          export RUNNER_SHARED_SECRET="$(openssl rand -hex 32)"
+          npm run build
+          npm start -w apps/runner > runner.log 2>&1 &
+          npm start -w apps/web > web.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100/api/health && break; sleep 2; done
+          BASE_URL=http://localhost:3100 node tests/e2e/ide.e2e.mjs
+      - name: Server logs
+        if: failure()
+        run: tail -n 200 runner.log web.log || true
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-report
+          path: .verify/report.json
+          if-no-files-found: ignore

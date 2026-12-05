@@ -1,91 +1,186 @@
 # Engineering Fundamentals Lab
 
-A browser-first engineering learning environment combining written lessons, a Monaco-powered coding IDE, progressive hints, and isolated test execution. Its objective is independent problem-solving and production engineering fluency across TypeScript, Go, Rust, and NestJS.
+A browser-first engineering learning environment. Written lessons connect to exercises in a Monaco-powered IDE, and learner code is compiled and tested against hidden tests inside isolated, network-less containers. The goal is independent problem-solving and production engineering fluency across **TypeScript → Go → Rust → NestJS**.
 
-> **Status:** early prototype. See the implementation status below; roadmap entries and draft lessons are not represented as completed.
+No VS Code or local toolchain is needed to learn: everything happens in the browser.
 
-## Start here: project source of truth
+## Source of truth
 
-- [Project context and learning mission](PROJECT_CONTEXT.md)
-- [Curriculum architecture and 170-lesson sequence](docs/curriculum-architecture.md)
-- [Cross-language engineering concept map](docs/cross-language-concept-map.md)
-- [Written lesson index](docs/lessons/README.md)
-- [Learning philosophy](docs/methodology/learning-philosophy.md)
-- [Lesson template](docs/lesson-template.md)
+Read these before changing curriculum or architecture:
 
-AI coding agents must read the three canonical context documents before changing curriculum or architecture.
+- [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) — the learning mission and the non-negotiables.
+- [docs/curriculum-architecture.md](docs/curriculum-architecture.md) — the 170-lesson roadmap, lesson anatomy, hint ladder and release states.
+- [docs/cross-language-concept-map.md](docs/cross-language-concept-map.md) — concepts that connect the four tracks.
 
-## Learning sequence
+`curriculum/<track>/track.yaml` is **generated** from the architecture document (`node scripts/curriculum/sync-roadmap.mjs`). CI fails if they drift.
 
-1. [TypeScript](docs/learning-path/typescript.md) — 35 planned lessons; typed SDK capstone.
-2. [Go](docs/learning-path/go.md) — 45 planned lessons; durable job-processing service capstone.
-3. [Rust](docs/learning-path/rust.md) — 50 planned lessons; constrained task-runner capstone.
-4. [NestJS](docs/learning-path/nestjs.md) — 40 planned lessons; multi-tenant API capstone.
+## Current status (honest)
 
-The four tracks are deliberately connected through shared engineering concepts. See the cross-language concept map rather than treating them as four disconnected tutorials.
+| Track | Planned | Written + IDE-connected | Runner-verified | Reviewed / Published |
+|---|---|---|---|---|
+| TypeScript | 35 | 2 | 2 | 0 |
+| Go | 45 | 2 | 2 | 0 |
+| Rust | 50 | 2 | 2 | 0 |
+| NestJS | 40 | 2 | 2 | 0 |
 
-## Product principles
+The release states are those of the architecture document, and the build computes them, so no person assigns them:
 
-- **Browser IDE first:** Monaco runs inside the web application. VS Code is not required.
-- **Independent reasoning:** attempt, predict, implement, test, debug, and explain before consulting a reference solution.
-- **Progressive assistance:** concept hint, approach hint, mechanism/API hint, then reference solution after an attempt.
-- **Evidence of mastery:** measure independent solve rate and delayed retrieval, not just lesson completion.
-- **Real execution:** compiler output and test feedback must come from the runner, never simulated frontend results.
-- **Execution isolation:** untrusted learner code must run outside the web process in a restricted environment.
+- **Outlined:** the lesson is in the roadmap only.
+- **Draft:** the lesson is written; its exercises may not all be connected yet.
+- **IDE connected:** every exercise is in the registry.
+- **Runner verified:** `npm run verify:exercises` proved that each exercise's reference solution passes and its starter fails, for the exact current content (fingerprints are in `curriculum/verification.json`).
+- **Published:** additionally requires `status: reviewed` and `reviewedBy` in the lesson. No lesson has had human review yet, so **nothing is marked Published**.
+
+The UI shows these states on the track, lesson and IDE pages. The numbers in the table above are printed by `npm run curriculum:build`.
+
+`docs/lessons/` holds earlier short outline notes per lesson. They are kept as topic seeds only; the authoritative lessons live in `curriculum/`.
+
+## What a lesson contains
+
+Each lesson in `curriculum/<track>/<NN-slug>/` follows the anatomy in the architecture document, and the curriculum build enforces it:
+
+- **Before reading:** objectives, prerequisites, and recall-before-reading prompts.
+- **Teaching:** why it matters, an explanation, and a worked example with its reasoning.
+- **Prediction and practice:**
+  - trace-before-running prompts, where the explanation unlocks only after a prediction is written;
+  - guided practice;
+  - common mistakes and why they are tempting;
+  - a cross-language connection where it helps.
+- **IDE exercises:** an independent **challenge** and a **debugging** exercise, plus an optional **guided** exercise. Each has:
+  - starter code and hidden tests;
+  - 3–6 hints on a concept → approach → mechanism ladder;
+  - a reference solution with notes on why it works, its trade-offs and alternatives. It unlocks only after a genuine attempt, enforced server-side by a signed attempt token.
+- **After the exercises:** explain-back questions and immediate, 1-day, 7-day and 30-day review tasks.
+
+A lesson is **complete** only with evidence: every exercise passed, every trace prediction committed before reveal, and every explain-back question answered. The lesson page shows the evidence: attempts, independent solves, hints opened, solutions viewed and reviews done. There is no invented mastery score.
 
 ## Architecture
 
-- `apps/web`: Next.js application, learning IDE, curriculum metadata, and API route.
-- `apps/runner`: Fastify execution service that creates temporary workspaces and runs language-specific Docker images.
-- `docs`: written curriculum, methodology, and lesson authoring standards.
-- `exercises`: track-specific exercise plans and authoring guidance.
+```
+browser ──HTTPS──▶ apps/web (Next.js 15, Monaco)                   ← public
+                     │  /api/run: validates input, rate-limits, signs request (HMAC-SHA256)
+                     ▼
+                   apps/runner (Fastify, 127.0.0.1 only)             ← private, never public
+                     │  verifies signature + timestamp, queue + concurrency limit
+                     ▼
+                   docker run --network=none --read-only --user 10001 …   (one container per run)
+                     efl-go-runner · efl-rust-runner · efl-node-runner (TS + real NestJS)
+```
+
+- `packages/shared`: the run protocol, request signing and the public curriculum types.
+- `scripts/curriculum`: validates `curriculum/` and generates:
+  - the public curriculum (no tests, no solutions);
+  - the server-only solutions table;
+  - the runner registry (starter, harness, hidden tests and limits per exercise ID).
+- `apps/runner`: has the exercise registry, sandbox orchestration, and per-language result parsers. The parsers handle `go test -json`, libtest with rustc diagnostics mapped to the learner's lines, and `tsc` with a `node --test` JSON reporter.
+- `apps/web`:
+  - lesson pages, the IDE workbench (desktop and mobile layouts) and the review queue;
+  - local progress in `localStorage` behind a `ProgressStore` interface, so accounts can be added later without changing the components.
+
+## Security boundaries
+
+Learner code is untrusted. Every run:
+
+- runs in a fresh container with `--network=none`, `--read-only` root, `--cap-drop=ALL`, `no-new-privileges`, and a non-root uid 10001;
+- has memory with swap disabled (`--memory` = `--memory-swap`), `--pids-limit`, CPU quota, file-size and open-file ulimits, and a wall-clock timeout (`docker kill` on expiry);
+- receives its files as a tar stream on stdin. There are no host bind mounts. The only writable location is a 384 MB `/tmp` tmpfs (`nosuid`, `nodev`); it must allow exec so compiled test binaries can run;
+- has stdout/stderr capped (head + tail capture) and is killed on output flood;
+- is removed after it finishes, including on timeout and error paths. Containers are named and labelled `efl.sandbox=1`.
+
+Inputs and limits:
+
+- Run requests are strictly validated: a known exercise ID, exactly one editable file of the expected name, size limits, and no NUL bytes.
+- Hidden tests and harnesses come only from the runner's registry, never from the client.
+- The web app rate-limits runs per client. The runner has a concurrency gate, a bounded queue and its own rate limit.
+
+Authentication and exposure:
+
+- Web → runner requests carry an HMAC-SHA256 signature over `timestamp.body` with a 60-second replay window.
+- The runner listens on loopback by default. **Never expose the runner, or any host with access to the Docker socket, to the public internet.**
+
+`npm run verify:sandbox` runs adversarial probes against the real sandbox: network and DNS access, writing the root filesystem, uid, docker.sock, an infinite loop, a memory bomb, a fork bomb, an output flood, and leftover containers.
+
+Known limits of this boundary: containers share the host kernel. For a public deployment, run the runner on a dedicated VM and consider gVisor (`--runtime=runsc`) or Firecracker. Add audit logging and monitoring before accepting anonymous traffic.
 
 ## Run locally
 
-Requirements: Node.js 22+, Docker Engine, and Docker images built for Go, Rust, and Node/TypeScript.
-
-1. Install web dependencies from the repository root:
+Requirements: Node.js 22+, Docker Engine (daemon running).
 
 ```bash
 npm install
 ```
 
-2. Install runner dependencies:
-
 ```bash
-cd apps/runner && npm install && cd ../..
+cp .env.example .env.local
 ```
 
-3. Build execution images:
+Generate a secret and put it in `.env.local` as `RUNNER_SHARED_SECRET`. The web app and the runner must share it.
 
 ```bash
-docker build -f apps/runner/Dockerfile.go -t efl-go-runner:dev .
-docker build -f apps/runner/Dockerfile.rust -t efl-rust-runner:dev .
-docker build -f apps/runner/Dockerfile.node -t efl-node-runner:dev .
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-4. Start the runner in one terminal:
+Build the three sandbox images (Go 1.24, Rust 1.85 with tokio/serde, and Node 22 with TypeScript 5.7 and NestJS 10). If Docker Hub rate-limits you, set `EFL_BASE_MIRROR=mirror.gcr.io/library`.
 
 ```bash
-cd apps/runner && npm run dev
+npm run runner:images
 ```
 
-5. Start the web application in another terminal:
+Start the runner (terminal 1):
 
 ```bash
-npm run dev
+set -a; . ./.env.local; set +a; npm run runner:dev
 ```
 
-Open `http://localhost:3000`.
+Start the web app (terminal 2), then open http://localhost:3000:
 
-The runner is intentionally run as a host process in this development setup so Docker can bind-mount temporary exercise directories. Do not expose it directly to the public internet.
+```bash
+set -a; . ./.env.local; set +a; npm run dev
+```
 
-## Current implementation status
+## Verify
 
-The curriculum roadmap contains 170 planned lessons. A roadmap entry is not a completed lesson. The lesson index records authored written material. At present, only the first exercise per track is wired to the browser IDE; the later authored lessons still need selectable IDE exercises and runner harnesses. Full end-to-end build and runner verification have not yet been established.
+```bash
+npm run curriculum:check
+```
 
-Use explicit release states: outlined, draft, reviewed, IDE-connected, runner-verified, published. Do not claim a lesson is published until all required checks pass.
+```bash
+npm run typecheck && npm test
+```
 
-## Security boundary
+```bash
+npm run build
+```
 
-This is a development prototype, not a production-secure public code execution service. The runner invokes the Docker daemon and therefore has powerful host-level capabilities. The per-execution containers are restricted, but the runner itself must be isolated on a dedicated machine or VM before accepting untrusted public submissions. Production deployment requires a hardened runner host, authenticated web-to-runner requests, quotas, concurrency limits, immutable test harnesses, audit logs, cleanup monitoring, and adversarial security review.
+Prove every exercise: the reference solution passes and the starter fails. This needs Docker and the images:
+
+```bash
+npm run verify:exercises
+```
+
+```bash
+npm run verify:sandbox
+```
+
+Run the browser journey against a running app. It needs Playwright with Chromium:
+
+```bash
+BASE_URL=http://localhost:3000 node tests/e2e/ide.e2e.mjs
+```
+
+CI (`.github/workflows/ci.yml`) runs two jobs:
+
+- `checks`: curriculum validation, roadmap sync, typecheck, unit tests and the production build.
+- `sandbox`: builds the images, runs `verify:exercises` and checks that the committed verification record matches, then runs `verify:sandbox` and the browser journey.
+
+## Authoring a lesson
+
+1. Create `curriculum/<track>/<NN-slug>/lesson.md` using a slug from `track.yaml`. Follow an existing lesson's sections.
+2. Add `challenge/` and `debug/`, and optionally `guided/`. Each holds an `exercise.md`, a starter, a solution and hidden tests:
+   - Go: `hidden_test.go`
+   - Rust: `hidden_tests.rs`
+   - TypeScript and NestJS: `hidden.test.ts`
+
+   Hidden tests should assess the contract, not force one implementation.
+3. Run `npm run curriculum:build`, then `npm run verify:exercises -- <exercise-id-prefix>`, and commit `curriculum/verification.json`.
+4. After a person has reviewed the lesson for accuracy, set `status: reviewed` and `reviewedBy:`. Only then can it become Published.
