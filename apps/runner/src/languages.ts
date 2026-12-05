@@ -69,7 +69,7 @@ export function planRun(exercise: RegistryExercise, learnerCode: string): Plan {
       image,
       files: { 'solution.rs': source },
       script: [
-        `rustc --edition 2021 --test -C debuginfo=0 -A dead_code -A unused_variables -A unused_mut -A unused_imports ${deps} ${externs} solution.rs -o /tmp/tests 2> /tmp/compile.txt`,
+        `rustc --edition 2021 --test -C debuginfo=0 -A dead_code ${deps} ${externs} solution.rs -o /tmp/tests 2> /tmp/compile.txt`,
         'status=$?',
         'cat /tmp/compile.txt >&2',
         `if [ $status -ne 0 ]; then echo ${COMPILE_FAILED_MARKER}; exit 3; fi`,
