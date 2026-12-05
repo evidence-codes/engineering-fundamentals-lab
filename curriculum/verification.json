@@ -89,6 +89,16 @@
     "verifiedAt": "2026-12-05T21:36:05.967Z",
     "tests": 3
   },
+  "nest-04-challenge": {
+    "fingerprint": "80d98ee901713e90e8dc50ba5fe27a0c",
+    "verifiedAt": "2026-12-05T21:39:06.145Z",
+    "tests": 5
+  },
+  "nest-04-debug": {
+    "fingerprint": "149737db23e9f6a9b9591858d9257f99",
+    "verifiedAt": "2026-12-05T21:39:31.236Z",
+    "tests": 2
+  },
   "rust-01-challenge": {
     "fingerprint": "e5288ae6bd042b8bbe0737fdd2339394",
     "verifiedAt": "2026-12-05T21:36:05.967Z",
@@ -118,6 +128,16 @@
     "fingerprint": "ee4e316c2292e87d96fcc0d00be2c71b",
     "verifiedAt": "2026-12-05T21:36:05.967Z",
     "tests": 3
+  },
+  "rust-04-challenge": {
+    "fingerprint": "6974d9c1f97ec4c893fbae9301ecfc7c",
+    "verifiedAt": "2026-12-05T21:37:23.979Z",
+    "tests": 6
+  },
+  "rust-04-debug": {
+    "fingerprint": "24534e2557c730508ccd9cf537d6e858",
+    "verifiedAt": "2026-12-05T21:37:23.979Z",
+    "tests": 4
   },
   "ts-01-challenge": {
     "fingerprint": "692ee420c597377ba3a9be6eafd172d1",
