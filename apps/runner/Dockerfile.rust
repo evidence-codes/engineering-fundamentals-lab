@@ -1,0 +1,4 @@
+FROM rust:1.83-slim
+RUN useradd --uid 10001 --create-home learner && mkdir -p /workspace && chown learner:learner /workspace
+WORKDIR /workspace
+USER learner
