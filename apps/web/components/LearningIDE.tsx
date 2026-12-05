@@ -17,6 +17,13 @@ export default function LearningIDE() {
   const exercise = exercises[track];
   const language = exercise.language;
   const currentTrack = useMemo(() => tracks.find(item => item.id === track)!, [track]);
+  const lessonPaths: Record<TrackId, string> = {
+    typescript: 'typescript/01-typed-functions.md',
+    go: 'go/01-functions-and-errors.md',
+    rust: 'rust/01-functions-and-strings.md',
+    nestjs: 'nestjs/01-providers-and-dependency-injection.md',
+  };
+  const lessonUrl = `https://github.com/evidence-codes/engineering-fundamentals-lab/blob/main/docs/lessons/${lessonPaths[track]}`;
 
   function changeTrack(next: TrackId) {
     setTrack(next); setCode(exercises[next].starter); setResult(null); setHintLevel(0); setTab('tests');
@@ -53,7 +60,7 @@ export default function LearningIDE() {
         <div className="lesson-list"><div className="lesson active"><span className="lesson-index">01</span><span>{exercise.title}</span></div><div className="lesson"><span className="lesson-index">02</span><span>Next lesson · Coming soon</span></div></div>
       </aside>
       <section className="content">
-        <div className="content-top"><span className="pill">{currentTrack.name}</span><span className="pill">{exercise.level}</span><span>Lesson 01 / Exercise 01</span></div>
+        <div className="content-top"><span className="pill">{currentTrack.name}</span><span className="pill">{exercise.level}</span><span>Lesson 01 / Exercise 01</span><a href={lessonUrl} target="_blank" rel="noreferrer" style={{marginLeft:'auto',color:'#8eb8ff',textDecoration:'none'}}>Read full lesson ↗</a></div>
         <h1>{exercise.title}</h1>
         <div className="lead">{exercise.objective}</div>
         <section className="section"><h3><BookOpen size={14} style={{verticalAlign:'middle',marginRight:7}}/>Your task</h3><ul>{exercise.instructions.map((line,index)=><li key={index}>{line}</li>)}</ul></section>
