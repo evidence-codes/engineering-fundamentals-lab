@@ -56,7 +56,13 @@ export function interpret(exercise: RegistryExercise, code: string, raw: Sandbox
   }
   if (parsed.compileFailed) {
     const count = parsed.diagnostics.filter(d => d.severity === 'error').length;
-    return { ...common, status: 'compile_error', tests: [], summary: count ? `Compilation failed with ${count} error${count === 1 ? '' : 's'}.` : 'Compilation failed. See the output for details.' };
+    const plural = count === 1 ? '' : 's';
+    // `go test` runs a subset of `go vet` before the tests; its findings appear under a "# [package]" header.
+    const vet = exercise.language === 'go' && /^# \[[^\]]+\]$/m.test(parsed.display);
+    const summary = vet
+      ? `go vet reported ${count || 'a'} problem${plural}; go test does not run the tests until ${count === 1 || !count ? 'it is' : 'they are'} fixed.`
+      : count ? `Compilation failed with ${count} error${plural}.` : 'Compilation failed. See the output for details.';
+    return { ...common, status: 'compile_error', tests: [], summary };
   }
   if (parsed.tests.length === 0) {
     return { ...common, status: 'failed', tests: [], summary: 'No test results were produced. The program may have crashed or exited before the tests ran.' };
