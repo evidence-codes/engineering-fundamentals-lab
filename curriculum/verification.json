@@ -84,6 +84,16 @@
     "verifiedAt": "2026-12-05T22:07:03.251Z",
     "tests": 4
   },
+  "go-08-challenge": {
+    "fingerprint": "8862276077fa7495c47f29dece31a9c5",
+    "verifiedAt": "2026-12-05T22:15:59.529Z",
+    "tests": 5
+  },
+  "go-08-debug": {
+    "fingerprint": "391ad8813f504a4efae2a3501636b3ed",
+    "verifiedAt": "2026-12-05T22:15:59.529Z",
+    "tests": 4
+  },
   "nest-01-challenge": {
     "fingerprint": "e6e905008b80b09a186dabd5e1bf9291",
     "verifiedAt": "2026-12-05T21:42:16.510Z",
@@ -159,6 +169,16 @@
     "verifiedAt": "2026-12-05T22:07:03.251Z",
     "tests": 4
   },
+  "nest-08-challenge": {
+    "fingerprint": "0695bad996aa096d2bc25bf8c189dd7b",
+    "verifiedAt": "2026-12-05T22:15:59.529Z",
+    "tests": 5
+  },
+  "nest-08-debug": {
+    "fingerprint": "2e5234b31ba07694f45799907c4d7b60",
+    "verifiedAt": "2026-12-05T22:15:59.529Z",
+    "tests": 5
+  },
   "rust-01-challenge": {
     "fingerprint": "e5288ae6bd042b8bbe0737fdd2339394",
     "verifiedAt": "2026-12-05T21:42:16.510Z",
@@ -229,6 +249,16 @@
     "verifiedAt": "2026-12-05T22:07:03.251Z",
     "tests": 4
   },
+  "rust-08-challenge": {
+    "fingerprint": "92afe44b823da2abb78f9feae3de6a58",
+    "verifiedAt": "2026-12-05T22:15:59.529Z",
+    "tests": 4
+  },
+  "rust-08-debug": {
+    "fingerprint": "7176afc51f2d2c2688856cd374c86e1c",
+    "verifiedAt": "2026-12-05T22:15:59.529Z",
+    "tests": 3
+  },
   "ts-01-challenge": {
     "fingerprint": "692ee420c597377ba3a9be6eafd172d1",
     "verifiedAt": "2026-12-05T21:42:16.510Z",
@@ -298,5 +328,15 @@
     "fingerprint": "2a4f2db46c8245c2b52ed8ab6a03365e",
     "verifiedAt": "2026-12-05T22:07:03.251Z",
     "tests": 3
+  },
+  "ts-08-challenge": {
+    "fingerprint": "f0eccc5df643c619e57cc781a557ac3c",
+    "verifiedAt": "2026-12-05T22:15:59.529Z",
+    "tests": 4
+  },
+  "ts-08-debug": {
+    "fingerprint": "ed72e573efaeac9ec80dacd2f4713f66",
+    "verifiedAt": "2026-12-05T22:15:59.529Z",
+    "tests": 4
   }
 }
