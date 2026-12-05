@@ -10,6 +10,7 @@ import { executeExercise } from '../apps/runner/src/execute.ts';
 const probeExercise: RegistryExercise = {
   id: 'go-00-probe', track: 'go', language: 'go', editableFile: 'solution.go', crates: [],
   testFiles: { 'hidden_test.go': 'package lab\n\nimport "testing"\n\nfunc TestProbe(t *testing.T) {\n\tif err := Probe(); err != nil {\n\t\tt.Fatal(err)\n\t}\n}\n\nfunc TestControl(t *testing.T) {}\n' },
+  testNames: ['TestProbe', 'TestControl'],
   limits: { timeoutMs: 8_000, memoryMb: 256 },
 };
 
