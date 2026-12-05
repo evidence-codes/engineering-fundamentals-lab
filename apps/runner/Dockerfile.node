@@ -1,0 +1,4 @@
+FROM node:22-alpine
+RUN adduser -D -u 10001 learner && npm install --global tsx typescript && mkdir -p /workspace && chown learner:learner /workspace
+WORKDIR /workspace
+USER learner
