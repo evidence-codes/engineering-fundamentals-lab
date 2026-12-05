@@ -18,10 +18,10 @@ Read these before changing curriculum or architecture:
 
 | Track | Planned | Written + IDE-connected | Runner-verified | Reviewed / Published |
 |---|---|---|---|---|
-| TypeScript | 35 | 8 | 8 | 0 |
-| Go | 45 | 8 | 8 | 0 |
-| Rust | 50 | 8 | 8 | 0 |
-| NestJS | 40 | 8 | 8 | 0 |
+| TypeScript | 35 | 9 | 9 | 0 |
+| Go | 45 | 9 | 9 | 0 |
+| Rust | 50 | 9 | 9 | 0 |
+| NestJS | 40 | 9 | 9 | 0 |
 
 The release states are those of the architecture document, and the build computes them, so no person assigns them:
 
@@ -31,7 +31,7 @@ The release states are those of the architecture document, and the build compute
 - **Runner verified:** `npm run verify:exercises` proved that each exercise's reference solution passes and its starter fails, for the exact current content (fingerprints are in `curriculum/verification.json`).
 - **Published:** additionally requires `status: reviewed` and `reviewedBy` in the lesson. No lesson has had human review yet, so **nothing is marked Published**.
 
-The UI shows these states on the track, lesson and IDE pages. The numbers in the table above are printed by `npm run curriculum:build` (32 lessons, 68 IDE exercises at the time of writing).
+The UI shows these states on the track, lesson and IDE pages. The numbers in the table above are printed by `npm run curriculum:build` (36 lessons, 76 IDE exercises at the time of writing).
 
 `docs/lessons/` holds earlier short outline notes per lesson. They are kept as topic seeds only; the authoritative lessons live in `curriculum/`.
 
