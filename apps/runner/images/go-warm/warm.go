@@ -1,0 +1,35 @@
+// Package warm imports the standard library packages used by the curriculum so the
+// image's build cache already contains them.
+package warm
+
+import (
+	_ "bufio"
+	_ "bytes"
+	_ "context"
+	_ "encoding/json"
+	_ "errors"
+	_ "fmt"
+	_ "go/ast"
+	_ "go/format"
+	_ "go/parser"
+	_ "go/token"
+	_ "io"
+	_ "io/fs"
+	_ "log/slog"
+	_ "maps"
+	_ "math"
+	_ "net/http"
+	_ "net/http/httptest"
+	_ "os"
+	_ "path/filepath"
+	_ "slices"
+	_ "sort"
+	_ "strconv"
+	_ "strings"
+	_ "sync"
+	_ "sync/atomic"
+	_ "testing/fstest"
+	_ "time"
+	_ "unicode"
+	_ "unicode/utf8"
+)

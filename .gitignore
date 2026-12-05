@@ -9,3 +9,8 @@ coverage/
 *.log
 .DS_Store
 .tmp/
+.verify/
+apps/*/generated/
+apps/web/public/monaco/
+next-env.d.ts
+*.tsbuildinfo

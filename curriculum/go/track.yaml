@@ -1,0 +1,61 @@
+id: go
+name: Go
+description: "Explicit errors, composition, the standard library and concurrency for backend services."
+color: "#00ADD8"
+completionStandard: "Build a service with clear package boundaries, explicit errors, tests, cancellation, graceful shutdown, bounded concurrency, persistence, and operational visibility. Explain data ownership and concurrency safety in your implementation."
+units:
+  - title: "Language foundations"
+    lessons:
+      - { slug: 01-design-goals-toolchain-and-layout, title: "Go's design goals, toolchain, and project layout" }
+      - { slug: 02-packages-main-and-program-execution, title: "Packages, main, and program execution" }
+      - { slug: 03-variables-constants-and-short-declarations, title: "Variables, constants, and short declarations" }
+      - { slug: 04-built-in-types-and-zero-values, title: "Built-in types and zero values" }
+      - { slug: 05-operators-and-conversions, title: "Operators and conversions" }
+      - { slug: 06-conditions-and-switch-statements, title: "Conditions and switch statements" }
+      - { slug: 07-loops-and-control-flow, title: "Loops and control flow" }
+      - { slug: 08-functions-and-multiple-return-values, title: "Functions and multiple return values" }
+      - { slug: 09-scope-shadowing-and-lifetime, title: "Scope, shadowing, and lifetime" }
+      - { slug: 10-pointers-and-mutation, title: "Pointers and mutation" }
+  - title: "Data and composition"
+    lessons:
+      - { slug: 11-arrays-and-slices, title: "Arrays and slices" }
+      - { slug: 12-slice-length-capacity-and-append-behaviour, title: "Slice length, capacity, and append behaviour" }
+      - { slug: 13-maps-and-safe-lookup, title: "Maps and safe lookup" }
+      - { slug: 14-strings-bytes-and-runes, title: "Strings, bytes, and runes" }
+      - { slug: 15-structs-and-struct-literals, title: "Structs and struct literals" }
+      - { slug: 16-methods-and-pointer-receivers, title: "Methods and pointer receivers" }
+      - { slug: 17-interfaces-and-implicit-implementation, title: "Interfaces and implicit implementation" }
+      - { slug: 18-composition-and-embedding, title: "Composition and embedding" }
+      - { slug: 19-packages-modules-and-dependency-management, title: "Packages, modules, and dependency management" }
+      - { slug: 20-generics-and-type-constraints, title: "Generics and type constraints" }
+  - title: "Standard library and errors"
+    lessons:
+      - { slug: 21-errors-as-values, title: "Errors as values" }
+      - { slug: 22-wrapping-and-inspecting-errors, title: "Wrapping and inspecting errors" }
+      - { slug: 23-file-i-o-and-filesystem-operations, title: "File I/O and filesystem operations" }
+      - { slug: 24-json-encoding-and-decoding, title: "JSON encoding and decoding" }
+      - { slug: 25-time-formatting-and-environment-configuration, title: "Time, formatting, and environment configuration" }
+      - { slug: 26-http-clients-and-servers, title: "HTTP clients and servers" }
+      - { slug: 27-context-and-request-cancellation, title: "Context and request cancellation" }
+      - { slug: 28-testing-table-driven-tests-and-subtests, title: "Testing, table-driven tests, and subtests" }
+      - { slug: 29-benchmarks-and-examples, title: "Benchmarks and examples" }
+      - { slug: 30-logging-and-structured-diagnostics, title: "Logging and structured diagnostics" }
+  - title: "Concurrency"
+    lessons:
+      - { slug: 31-goroutines-and-scheduling-model, title: "Goroutines and scheduling model" }
+      - { slug: 32-channels-and-communication, title: "Channels and communication" }
+      - { slug: 33-buffered-channels-and-channel-direction, title: "Buffered channels and channel direction" }
+      - { slug: 34-select-and-timeout-patterns, title: "Select and timeout patterns" }
+      - { slug: 35-mutexes-atomics-and-shared-state, title: "Mutexes, atomics, and shared state" }
+      - { slug: 36-wait-groups-and-worker-pools, title: "Wait groups and worker pools" }
+      - { slug: 37-context-cancellation-and-graceful-shutdown, title: "Context cancellation and graceful shutdown" }
+      - { slug: 38-race-detection-and-concurrency-testing, title: "Race detection and concurrency testing" }
+  - title: "Production systems"
+    lessons:
+      - { slug: 39-rest-api-design-and-middleware, title: "REST API design and middleware" }
+      - { slug: 40-postgresql-access-and-transaction-boundaries, title: "PostgreSQL access and transaction boundaries" }
+      - { slug: 41-background-jobs-and-retry-policies, title: "Background jobs and retry policies" }
+      - { slug: 42-caching-and-external-messaging, title: "Caching and external messaging" }
+      - { slug: 43-profiling-memory-and-cpu-analysis, title: "Profiling, memory, and CPU analysis" }
+      - { slug: 44-reliability-observability-and-deployment, title: "Reliability, observability, and deployment" }
+      - { slug: 45-capstone-durable-job-processing-service, title: "Capstone: durable job-processing service" }

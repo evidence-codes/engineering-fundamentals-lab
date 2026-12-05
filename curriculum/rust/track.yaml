@@ -1,0 +1,66 @@
+id: rust
+name: Rust
+description: "Ownership, borrowing, lifetimes, traits, safe concurrency and systems programming."
+color: "#D97706"
+completionStandard: "You should be able to explain ownership, borrowing, lifetimes, error propagation, and thread-safety constraints; use async deliberately; and identify the safety contract around any unsafe or foreign-function boundary."
+units:
+  - title: "Syntax and core types"
+    lessons:
+      - { slug: 01-rust-goals-toolchain-cargo-and-project, title: "Rust goals, toolchain, Cargo, and project structure" }
+      - { slug: 02-variables-mutability-and-shadowing, title: "Variables, mutability, and shadowing" }
+      - { slug: 03-scalar-and-compound-types, title: "Scalar and compound types" }
+      - { slug: 04-functions-and-expressions, title: "Functions and expressions" }
+      - { slug: 05-control-flow-and-loops, title: "Control flow and loops" }
+      - { slug: 06-ownership-values-and-moves, title: "Ownership: values and moves" }
+      - { slug: 07-clone-copy-and-stack-versus-heap, title: "Clone, Copy, and stack versus heap intuition" }
+      - { slug: 08-borrowing-and-references, title: "Borrowing and references" }
+      - { slug: 09-mutable-references-and-aliasing-rules, title: "Mutable references and aliasing rules" }
+      - { slug: 10-slices-and-string-slices, title: "Slices and string slices" }
+  - title: "Modelling data"
+    lessons:
+      - { slug: 11-structs-and-methods, title: "Structs and methods" }
+      - { slug: 12-enums-and-pattern-matching, title: "Enums and pattern matching" }
+      - { slug: 13-option-and-handling-absence, title: "Option and handling absence" }
+      - { slug: 14-result-and-recoverable-errors, title: "Result and recoverable errors" }
+      - { slug: 15-destructuring-and-match-ergonomics, title: "Destructuring and match ergonomics" }
+      - { slug: 16-collections-vectors-hash-maps-and-strings, title: "Collections: vectors, hash maps, and strings" }
+      - { slug: 17-iterators-and-collection-pipelines, title: "Iterators and collection pipelines" }
+      - { slug: 18-modules-visibility-and-crates, title: "Modules, visibility, and crates" }
+      - { slug: 19-generics, title: "Generics" }
+      - { slug: 20-traits-and-trait-bounds, title: "Traits and trait bounds" }
+      - { slug: 21-lifetimes-and-reference-validity, title: "Lifetimes and reference validity" }
+  - title: "Robust Rust"
+    lessons:
+      - { slug: 22-error-propagation-with, title: "Error propagation with ?" }
+      - { slug: 23-custom-error-types, title: "Custom error types" }
+      - { slug: 24-testing-and-documentation-tests, title: "Testing and documentation tests" }
+      - { slug: 25-closures-and-capturing, title: "Closures and capturing" }
+      - { slug: 26-smart-pointers-box-rc-and-arc, title: "Smart pointers: Box, Rc, and Arc" }
+      - { slug: 27-interior-mutability-with-cell-and-refcell, title: "Interior mutability with Cell and RefCell" }
+      - { slug: 28-threads-and-message-passing, title: "Threads and message passing" }
+      - { slug: 29-mutexes-and-shared-state, title: "Mutexes and shared state" }
+      - { slug: 30-send-and-sync, title: "Send and Sync" }
+  - title: "Async and systems interfaces"
+    lessons:
+      - { slug: 31-async-await-fundamentals, title: "Async/await fundamentals" }
+      - { slug: 32-futures-and-executors, title: "Futures and executors" }
+      - { slug: 33-tokio-tasks-and-runtime, title: "Tokio tasks and runtime" }
+      - { slug: 34-async-channels-and-synchronization, title: "Async channels and synchronization" }
+      - { slug: 35-files-paths-and-streaming-i-o, title: "Files, paths, and streaming I/O" }
+      - { slug: 36-serialization-and-json, title: "Serialization and JSON" }
+      - { slug: 37-http-clients-and-servers, title: "HTTP clients and servers" }
+      - { slug: 38-configuration-and-environment-handling, title: "Configuration and environment handling" }
+      - { slug: 39-processes-and-command-execution, title: "Processes and command execution" }
+      - { slug: 40-resource-cleanup-and-raii, title: "Resource cleanup and RAII" }
+  - title: "Performance and safe systems work"
+    lessons:
+      - { slug: 41-memory-layout-and-allocation-behaviour, title: "Memory layout and allocation behaviour" }
+      - { slug: 42-lifetimes-in-api-design, title: "Lifetimes in API design" }
+      - { slug: 43-avoiding-unnecessary-clones, title: "Avoiding unnecessary clones" }
+      - { slug: 44-benchmarking-and-profiling, title: "Benchmarking and profiling" }
+      - { slug: 45-unsafe-rust-what-the-compiler-cannot, title: "Unsafe Rust: what the compiler cannot prove" }
+      - { slug: 46-ffi-boundaries-and-safety-contracts, title: "FFI boundaries and safety contracts" }
+      - { slug: 47-concurrency-testing-and-failure-handling, title: "Concurrency testing and failure handling" }
+      - { slug: 48-observability-and-operational-design, title: "Observability and operational design" }
+      - { slug: 49-capstone-design-and-threat-modelling, title: "Capstone design and threat modelling" }
+      - { slug: 50-capstone-constrained-task-runner, title: "Capstone: constrained task runner" }

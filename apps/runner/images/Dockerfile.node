@@ -1,0 +1,14 @@
+# syntax=docker/dockerfile:1
+# Sandbox image for TypeScript and NestJS exercises.
+FROM node:22-alpine
+# Packages are installed at / so that both `tsc` and Node resolve /node_modules from /tmp/w and /tmp/build.
+COPY apps/runner/images/node-sandbox-package.json /package.json
+# The optional extra_ca build secret supports builds behind a TLS-intercepting proxy; it is never stored in the image.
+RUN --mount=type=secret,id=extra_ca,required=false \
+    if [ -f /run/secrets/extra_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca; fi; \
+    cd / && npm install --omit=optional --no-audit --no-fund && npm cache clean --force \
+ && ln -s /node_modules/.bin/tsc /usr/local/bin/tsc
+COPY apps/runner/images/reporter.mjs /opt/efl/reporter.mjs
+RUN adduser -D -u 10001 learner && chmod -R a+rX /node_modules /opt/efl
+USER 10001:10001
+WORKDIR /tmp

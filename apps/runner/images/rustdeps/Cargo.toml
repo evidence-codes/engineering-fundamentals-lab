@@ -1,0 +1,10 @@
+[package]
+name = "efl-rustdeps"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+
+[dependencies]
+tokio = { version = "=1.43.0", features = ["rt", "rt-multi-thread", "macros", "sync", "time"] }
+serde = { version = "=1.0.217", features = ["derive"] }
+serde_json = "=1.0.135"

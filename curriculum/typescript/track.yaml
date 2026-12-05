@@ -1,0 +1,51 @@
+id: typescript
+name: TypeScript
+description: "Type reasoning, narrowing, generics, runtime boundaries and SDK design."
+color: "#3178C6"
+completionStandard: "You should be able to model a domain without falling back to `any`, narrow unknown input safely, design reusable generic functions, distinguish compile-time checks from runtime validation, and explain why a type is or is not assignable."
+units:
+  - title: "TypeScript foundations"
+    lessons:
+      - { slug: 01-what-typescript-checks-and-what-it, title: "What TypeScript checks and what it does not" }
+      - { slug: 02-setup-compiler-options-and-type-checking, title: "Setup, compiler options, and type checking" }
+      - { slug: 03-primitive-types-inference-and-annotations, title: "Primitive types, inference, and annotations" }
+      - { slug: 04-null-undefined-and-strict-null-checks, title: "null, undefined, and strict null checks" }
+      - { slug: 05-arrays-tuples-and-readonly-data, title: "Arrays, tuples, and readonly data" }
+      - { slug: 06-objects-optional-properties-and-excess-property, title: "Objects, optional properties, and excess-property checks" }
+      - { slug: 07-functions-parameters-return-types-and-overloads, title: "Functions, parameters, return types, and overloads" }
+  - title: "Modelling and narrowing"
+    lessons:
+      - { slug: 08-union-and-intersection-types, title: "Union and intersection types" }
+      - { slug: 09-literal-types-and-discriminated-unions, title: "Literal types and discriminated unions" }
+      - { slug: 10-narrowing-with-typeof-in-and-equality, title: "Narrowing with typeof, in, and equality" }
+      - { slug: 11-user-defined-type-guards-and-assertion, title: "User-defined type guards and assertion functions" }
+      - { slug: 12-interfaces-and-type-aliases, title: "Interfaces and type aliases" }
+      - { slug: 13-enums-and-alternatives-using-literal-unions, title: "Enums and alternatives using literal unions" }
+      - { slug: 14-structural-typing-and-assignability, title: "Structural typing and assignability" }
+  - title: "Reusable type design"
+    lessons:
+      - { slug: 15-generics-and-type-parameters, title: "Generics and type parameters" }
+      - { slug: 16-generic-constraints-and-keyof, title: "Generic constraints and keyof" }
+      - { slug: 17-generic-functions-and-reusable-containers, title: "Generic functions and reusable containers" }
+      - { slug: 18-utility-types-partial-pick-omit-record, title: "Utility types: Partial, Pick, Omit, Record, and ReturnType" }
+      - { slug: 19-mapped-types, title: "Mapped types" }
+      - { slug: 20-conditional-types-and-infer, title: "Conditional types and infer" }
+      - { slug: 21-template-literal-types, title: "Template literal types" }
+      - { slug: 22-variance-and-practical-assignability-reasoning, title: "Variance and practical assignability reasoning" }
+  - title: "Runtime and application TypeScript"
+    lessons:
+      - { slug: 23-classes-access-modifiers-and-readonly-fields, title: "Classes, access modifiers, and readonly fields" }
+      - { slug: 24-abstract-classes-and-composition, title: "Abstract classes and composition" }
+      - { slug: 25-modules-imports-and-project-structure, title: "Modules, imports, and project structure" }
+      - { slug: 26-promises-and-async-functions, title: "Promises and async functions" }
+      - { slug: 27-error-modelling-and-safe-catch-handling, title: "Error modelling and safe catch handling" }
+      - { slug: 28-node-js-types-and-runtime-boundaries, title: "Node.js types and runtime boundaries" }
+      - { slug: 29-runtime-validation-versus-compile-time-types, title: "Runtime validation versus compile-time types" }
+      - { slug: 30-api-contracts-and-typed-dtos, title: "API contracts and typed DTOs" }
+  - title: "Engineering quality"
+    lessons:
+      - { slug: 31-testing-typed-code, title: "Testing typed code" }
+      - { slug: 32-compiler-diagnostics-and-debugging-type-errors, title: "Compiler diagnostics and debugging type errors" }
+      - { slug: 33-declaration-files-and-library-boundaries, title: "Declaration files and library boundaries" }
+      - { slug: 34-designing-a-small-typed-sdk, title: "Designing a small typed SDK" }
+      - { slug: 35-capstone-implement-test-document-and-explain, title: "Capstone: implement, test, document, and explain the SDK" }

@@ -1,25 +1,33 @@
 {
   "name": "engineering-fundamentals-lab",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "apps/runner",
+    "apps/web"
+  ],
   "scripts": {
-    "dev": "next dev apps/web",
-    "build": "next build apps/web",
-    "start": "next start apps/web",
-    "runner:dev": "tsx apps/runner/src/server.ts"
-  },
-  "dependencies": {
-    "@monaco-editor/react": "^4.7.0",
-    "next": "^15.2.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "lucide-react": "^0.468.0"
+    "curriculum:build": "tsx scripts/curriculum/build.ts",
+    "curriculum:check": "tsx scripts/curriculum/build.ts --check",
+    "dev": "npm run curriculum:build && npm run dev -w apps/web",
+    "build": "npm run curriculum:build && npm run build -w apps/runner && npm run build -w apps/web",
+    "start": "npm run start -w apps/web",
+    "runner:dev": "npm run curriculum:build && npm run dev -w apps/runner",
+    "runner:images": "bash scripts/build-images.sh",
+    "test": "npm run curriculum:build && npm run test -w packages/shared && npm run test -w apps/runner && npm run test -w apps/web",
+    "typecheck": "npm run typecheck -w packages/shared && npm run typecheck -w apps/runner && npm run typecheck -w apps/web",
+    "verify:exercises": "npm run curriculum:build && tsx scripts/verify-exercises.ts"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
+    "@types/node": "^22.10.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "yaml": "^2.6.0",
+    "zod": "^3.24.0"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

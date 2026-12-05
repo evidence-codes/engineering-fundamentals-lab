@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1
+# Sandbox image for Rust exercises. Third-party crates used by later lessons are
+# compiled once at image build time and linked with --extern at run time (no network needed).
+FROM rust:1.85-slim
+COPY apps/runner/images/rustdeps /opt/rustdeps
+# The optional extra_ca build secret supports builds behind a TLS-intercepting proxy; it is never stored in the image.
+RUN --mount=type=secret,id=extra_ca,required=false \
+    if [ -f /run/secrets/extra_ca ]; then export CARGO_HTTP_CAINFO=/run/secrets/extra_ca; fi; \
+    cd /opt/rustdeps && cargo build --quiet --locked && rm -rf /usr/local/cargo/registry/cache \
+ && for crate in tokio serde serde_json; do \
+      lib=$(ls target/debug/deps/lib${crate}-*.rlib | head -n1); \
+      echo "--extern ${crate}=/opt/rustdeps/${lib}" > /opt/rustdeps/extern-${crate}; \
+    done \
+ && chmod -R a+rX /opt/rustdeps
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin learner
+USER 10001:10001
+WORKDIR /tmp

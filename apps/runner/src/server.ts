@@ -1,86 +1,73 @@
-import Fastify from 'fastify';
-import { spawn } from 'node:child_process';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
+import { LIMITS, SIGNATURE_HEADER, TIMESTAMP_HEADER, assertUsableSecret, verifyBody, type RunErrorBody, type RunnerRegistry } from '@efl/shared';
+import { RequestError, executeExercise, validateRunRequest, type SandboxRunner } from './execute.ts';
+import { ConcurrencyGate, RateLimiter } from './queue.ts';
+import { loadRegistry } from './registry.ts';
+import { runInSandbox } from './sandbox.ts';
 
-const app = Fastify({ logger: true, bodyLimit: 45_000 });
-const PORT = Number(process.env.RUNNER_PORT || 4318);
-const images: Record<string, string> = {
-  go: process.env.GO_RUNNER_IMAGE || 'efl-go-runner:dev',
-  rust: process.env.RUST_RUNNER_IMAGE || 'efl-rust-runner:dev',
-  typescript: process.env.TS_RUNNER_IMAGE || 'efl-node-runner:dev',
-  nestjs: process.env.TS_RUNNER_IMAGE || 'efl-node-runner:dev',
-};
-const exerciseIds: Record<string, string> = { go: 'go-day-01-ex-01', rust: 'rust-day-01-ex-01', typescript: 'ts-day-01-ex-01', nestjs: 'nestjs-day-01-ex-01' };
+export interface RunnerOptions {
+  secret: string;
+  registry: RunnerRegistry;
+  concurrency?: number;
+  maxQueued?: number;
+  perClientPerMinute?: number;
+  sandbox?: SandboxRunner;
+  logger?: boolean;
+}
 
-type TestResult = { name: string; passed: boolean; detail?: string };
-function execute(args: string[], timeoutMs: number): Promise<{ code: number; output: string }> {
-  return new Promise(resolve => {
-    const child = spawn('docker', args, { stdio: ['ignore', 'pipe', 'pipe'] });
-    let output = '';
-    const append = (chunk: Buffer) => { output += chunk.toString(); if (output.length > 20_000) output = output.slice(-20_000); };
-    child.stdout.on('data', append); child.stderr.on('data', append);
-    const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs);
-    child.on('close', code => { clearTimeout(timer); resolve({ code: code ?? 1, output }); });
-    child.on('error', error => { clearTimeout(timer); resolve({ code: 1, output: error.message }); });
+export function buildServer(options: RunnerOptions) {
+  const app = Fastify({ logger: options.logger ?? false, bodyLimit: LIMITS.maxBodyBytes });
+  const gate = new ConcurrencyGate(options.concurrency ?? 2, options.maxQueued ?? 16);
+  const limiter = new RateLimiter(options.perClientPerMinute ?? 30, 60_000);
+  const sandbox = options.sandbox ?? runInSandbox;
+
+  // Keep the raw body so the HMAC can be verified over the exact bytes received.
+  app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => done(null, body));
+
+  const deny = (reply: FastifyReply, status: number, body: RunErrorBody) => reply.code(status).send(body);
+
+  app.get('/health', async () => ({ status: 'ok', exercises: Object.keys(options.registry.exercises).length, ...gate.stats }));
+
+  app.post('/run', async (request: FastifyRequest, reply: FastifyReply) => {
+    const raw = typeof request.body === 'string' ? request.body : '';
+    const verdict = verifyBody(options.secret, raw, request.headers[TIMESTAMP_HEADER] as string | undefined, request.headers[SIGNATURE_HEADER] as string | undefined);
+    if (!verdict.ok) {
+      request.log.warn({ reason: verdict.reason }, 'rejected unauthenticated run request');
+      return deny(reply, 401, { error: 'Unauthorized.', code: 'unauthorized' });
+    }
+    const client = String(request.headers['x-efl-client'] ?? 'anonymous').slice(0, 128);
+    if (!limiter.allow(client)) return deny(reply, 429, { error: 'Too many runs. Wait a minute and try again.', code: 'rate_limited' });
+
+    let parsed: ReturnType<typeof validateRunRequest>;
+    try {
+      parsed = validateRunRequest(options.registry, JSON.parse(raw));
+    } catch (error) {
+      if (error instanceof RequestError) return deny(reply, error.code === 'unknown_exercise' ? 404 : 400, { error: error.message, code: error.code });
+      return deny(reply, 400, { error: 'Body is not valid JSON.', code: 'invalid_request' });
+    }
+    const result = await gate.run(() => executeExercise(parsed.exercise, parsed.code, sandbox));
+    if (!result) return deny(reply, 503, { error: 'The runner is at capacity. Try again shortly.', code: 'busy' });
+    request.log.info({ exerciseId: result.exerciseId, status: result.status, ms: result.durationMs }, 'run finished');
+    return reply.send(result);
   });
+
+  return app;
 }
 
-function harness(track: string, code: string): { files: Record<string, string>; command: string[] } {
-  if (track === 'go') return {
-    files: { 'main.go': code, 'main_test.go': `package main
-import "testing"
-func TestCalculateTotalValid(t *testing.T) { got, err := calculateTotal(12.5, 4); if err != nil || got != 50 { t.Fatalf("want 50, nil; got %v, %v", got, err) } }
-func TestCalculateTotalRejectsNegativePrice(t *testing.T) { if _, err := calculateTotal(-1, 2); err == nil { t.Fatal("expected error for negative price") } }
-func TestCalculateTotalRejectsZeroQuantity(t *testing.T) { if _, err := calculateTotal(10, 0); err == nil { t.Fatal("expected error for zero quantity") } }
-func TestCalculateTotalRejectsNegativeQuantity(t *testing.T) { if _, err := calculateTotal(10, -2); err == nil { t.Fatal("expected error for negative quantity") } }
-` },
-    command: ['sh', '-lc', 'GOCACHE=/tmp/go-cache GO111MODULE=off go test -v'],
-  };
-  if (track === 'rust') return {
-    files: { 'main.rs': `${code}
-#[cfg(test)]
-mod hidden_tests {
- use super::*;
- #[test] fn formats_profile() { assert_eq!(profile_summary("Ada", 28), "Ada is 28 years old."); }
- #[test] fn supports_other_names() { assert_eq!(profile_summary("Lin", 35), "Lin is 35 years old."); }
+const isMain = process.argv[1] && import.meta.filename === process.argv[1];
+if (isMain) {
+  const secret = assertUsableSecret(process.env.RUNNER_SHARED_SECRET);
+  const registry = loadRegistry();
+  const app = buildServer({
+    secret, registry, logger: true,
+    concurrency: Number(process.env.RUNNER_CONCURRENCY || 2),
+    maxQueued: Number(process.env.RUNNER_MAX_QUEUE || 16),
+    perClientPerMinute: Number(process.env.RUNNER_RATE_PER_MINUTE || 30),
+  });
+  // Bind to loopback by default: a Docker-capable runner must never be exposed publicly.
+  const host = process.env.RUNNER_HOST || '127.0.0.1';
+  const port = Number(process.env.RUNNER_PORT || 4318);
+  app.listen({ host, port }).then(() => {
+    app.log.info(`runner listening on ${host}:${port} with ${Object.keys(registry.exercises).length} exercises`);
+  }).catch(error => { app.log.error(error); process.exit(1); });
 }
-` },
-    command: ['sh', '-lc', 'rustc --test main.rs -o /tmp/efl-tests && /tmp/efl-tests'],
-  };
-  if (track === 'typescript') return {
-    files: { 'solution.ts': code, 'hidden.test.ts': `import { test } from 'node:test'; import assert from 'node:assert/strict'; import { formatProfile } from './solution.ts';
-test('formats the profile', () => assert.equal(formatProfile('Ada', 28), 'Ada is 28 years old.'));
-test('uses supplied values', () => assert.equal(formatProfile('Lin', 35), 'Lin is 35 years old.'));
-` },
-    command: ['tsx', '--test', 'hidden.test.ts'],
-  };
-  return {
-    files: { 'solution.ts': code, 'hidden.test.ts': `import { test } from 'node:test'; import assert from 'node:assert/strict'; import { HealthService } from './solution.ts';
-test('health service exposes getStatus', () => { const service = new HealthService(); assert.equal(typeof service.getStatus, 'function'); });
-test('health service returns ready', () => { const service = new HealthService(); assert.equal(service.getStatus(), 'ready'); });
-` },
-    command: ['tsx', '--test', 'hidden.test.ts'],
-  };
-}
-
-app.get('/health', async () => ({ status: 'ok', service: 'exercise-runner' }));
-app.post('/run', async (request, reply) => {
-  const body = request.body as { exerciseId?: string; track?: string; code?: string };
-  const { exerciseId, track, code } = body || {};
-  if (!track || !images[track] || exerciseIds[track] !== exerciseId || typeof code !== 'string' || code.length > 40_000) return reply.code(400).send({ error: 'Invalid exercise request.' });
-  const workdir = await mkdtemp(join(tmpdir(), `efl-${randomUUID()}-`));
-  try {
-    const plan = harness(track, code);
-    for (const [filename, contents] of Object.entries(plan.files)) await writeFile(join(workdir, filename), contents, { mode: 0o600 });
-    const args = ['run', '--rm', '--network=none', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges', '--memory=256m', '--cpus=1', '--pids-limit=64', '--user=10001:10001', '--tmpfs', '/tmp:rw,nosuid,size=64m', '-v', `${workdir}:/workspace:ro`, '-w', '/workspace', images[track], ...plan.command];
-    const result = await execute(args, 8_000);
-    const passed = result.code === 0;
-    const tests: TestResult[] = [{ name: 'Hidden test suite', passed, detail: passed ? 'All checks passed.' : 'One or more checks failed. Inspect the compiler or test output.' }];
-    return reply.send({ ok: passed, summary: passed ? 'All tests passed' : 'Tests failed', output: result.output, tests });
-  } finally { await rm(workdir, { recursive: true, force: true }); }
-});
-
-app.listen({ host: '0.0.0.0', port: PORT }).catch(error => { app.log.error(error); process.exit(1); });
