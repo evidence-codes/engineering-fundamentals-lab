@@ -14,3 +14,4 @@ apps/*/generated/
 apps/web/public/monaco/
 next-env.d.ts
 *.tsbuildinfo
+scripts/.scratch/
