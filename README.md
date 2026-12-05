@@ -14,7 +14,7 @@ A browser-first engineering learning environment combining written lessons, a Mo
 
 ## Learning material
 
-Start at [docs/README.md](docs/README.md). Recommended sequence:
+Start at [docs/README.md](docs/README.md). The first complete lesson for each track is available in [the day-by-day lesson index](docs/lessons/README.md), and each track in the browser IDE links directly to its matching lesson. Recommended sequence:
 
 1. [TypeScript](docs/learning-path/typescript.md)
 2. [Go](docs/learning-path/go.md)
