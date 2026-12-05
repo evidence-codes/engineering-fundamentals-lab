@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
  * scripts/verify-exercises.ts last proved correct against the real sandbox (solution passes,
  * starter fails). Changing any starter, solution, test or harness version invalidates it.
  */
-export const HARNESS_VERSION = 1;
+export const HARNESS_VERSION = 2;
 const PATH = resolve(import.meta.dirname, '../../curriculum/verification.json');
 
 export interface VerificationEntry { fingerprint: string; verifiedAt: string; tests: number }

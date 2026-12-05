@@ -62,6 +62,16 @@ export function interpret(exercise: RegistryExercise, code: string, raw: Sandbox
     return { ...common, status: 'failed', tests: [], summary: 'No test results were produced. The program may have crashed or exited before the tests ran.' };
   }
   const failed = parsed.tests.filter(t => !t.passed).length;
+  const reported = new Set(parsed.tests.map(t => t.name));
+  const missing = exercise.testNames.filter(name => !reported.has(name)).length;
+  const total = Math.max(exercise.testNames.length, parsed.tests.length);
+  if (missing > 0) {
+    // Never report a pass for a partial run (e.g. a panic or os.Exit stopped the test process).
+    return {
+      ...common, status: 'failed', tests: parsed.tests,
+      summary: `${failed ? `${failed} of ${total} tests failed and ` : ''}${missing} of ${total} did not run: the test process stopped early. Look for a panic, a crash or an exit call in the output.`,
+    };
+  }
   if (failed === 0 && raw.exitCode === 0) {
     return { ...common, status: 'passed', tests: parsed.tests, summary: `All ${parsed.tests.length} tests passed.` };
   }

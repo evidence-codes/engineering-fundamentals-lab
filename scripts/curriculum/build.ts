@@ -181,7 +181,7 @@ export function buildCurriculum() {
         };
         lesson.exercises.push(publicExercise);
         registry.exercises[id] = {
-          id, track: trackId, language, editableFile, testFiles: { [HIDDEN_TEST_FILE[language]]: tests },
+          id, track: trackId, language, editableFile, testFiles: { [HIDDEN_TEST_FILE[language]]: tests }, testNames,
           crates: meta.data.crates,
           limits: { ...DEFAULT_LIMITS[language], ...meta.data.limits },
         } satisfies RegistryExercise;

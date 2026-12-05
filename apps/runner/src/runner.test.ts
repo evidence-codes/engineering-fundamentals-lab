@@ -13,7 +13,7 @@ import { buildServer } from './server.ts';
 import { sandboxArgs, type SandboxResult } from './sandbox.ts';
 import { RESULTS_MARKER } from './languages.ts';
 
-const goExercise: RegistryExercise = { id: 'go-01-challenge', track: 'go', language: 'go', editableFile: 'solution.go', testFiles: { 'hidden_test.go': 'package lab' }, crates: [], limits: { timeoutMs: 5000, memoryMb: 256 } };
+const goExercise: RegistryExercise = { id: 'go-01-challenge', track: 'go', language: 'go', editableFile: 'solution.go', testFiles: { 'hidden_test.go': 'package lab' }, testNames: ['TestA', 'TestB'], crates: [], limits: { timeoutMs: 5000, memoryMb: 256 } };
 const registry: RunnerRegistry = { generatedAt: '', exercises: { [goExercise.id]: goExercise } };
 const SECRET = 'x'.repeat(48);
 const raw = (over: Partial<SandboxResult>): SandboxResult => ({ exitCode: 0, stdout: '', stderr: '', timedOut: false, outputLimitExceeded: false, durationMs: 10, ...over });
@@ -95,8 +95,16 @@ test('timeouts, memory kills, infra errors and silent crashes are interpreted ex
   const crashed = interpret(goExercise, '', raw({ exitCode: 2, stdout: `${RESULTS_MARKER}\n` }));
   assert.equal(crashed.status, 'failed');
   assert.match(crashed.summary, /No test results/);
-  const passing = interpret(goExercise, '', raw({ stdout: `${RESULTS_MARKER}\n${JSON.stringify({ Action: 'pass', Test: 'TestA' })}\n` }));
+  const line = (test: string) => JSON.stringify({ Action: 'pass', Test: test });
+  const passing = interpret(goExercise, '', raw({ stdout: `${RESULTS_MARKER}\n${line('TestA')}\n${line('TestB')}\n` }));
   assert.equal(passing.status, 'passed');
+});
+
+test('a run where some registered tests never reported is not a pass', () => {
+  // e.g. learner code called os.Exit(0) or panicked after TestA completed.
+  const partial = interpret(goExercise, '', raw({ stdout: `${RESULTS_MARKER}\n${JSON.stringify({ Action: 'pass', Test: 'TestA' })}\n` }));
+  assert.equal(partial.status, 'failed');
+  assert.match(partial.summary, /1 of 2 did not run/);
 });
 
 test('sandbox arguments enforce isolation and resource limits', () => {
@@ -128,7 +136,7 @@ test('HTTP server authenticates, validates and runs through the sandbox', async 
   const calls: string[] = [];
   const app = buildServer({
     secret: SECRET, registry,
-    sandbox: async options => { calls.push(options.image); return raw({ stdout: `${RESULTS_MARKER}\n${JSON.stringify({ Action: 'pass', Test: 'TestA' })}\n` }); },
+    sandbox: async options => { calls.push(options.image); return raw({ stdout: `${RESULTS_MARKER}\n${JSON.stringify({ Action: 'pass', Test: 'TestA' })}\n${JSON.stringify({ Action: 'pass', Test: 'TestB' })}\n` }); },
   });
   const body = JSON.stringify({ exerciseId: 'go-01-challenge', files: { 'solution.go': 'package lab' } });
   const unsigned = await app.inject({ method: 'POST', url: '/run', payload: body, headers: { 'content-type': 'application/json' } });

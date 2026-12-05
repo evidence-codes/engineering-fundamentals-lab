@@ -102,6 +102,8 @@ export interface RegistryExercise {
   editableFile: string;
   /** Hidden test files keyed by filename. */
   testFiles: Record<string, string>;
+  /** Every test the hidden files define. A run passes only if all of them ran and passed. */
+  testNames: string[];
   crates: string[];
   limits: { timeoutMs: number; memoryMb: number };
 }
