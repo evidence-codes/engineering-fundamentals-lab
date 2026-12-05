@@ -9,3 +9,10 @@ This directory contains the written curriculum and teaching approach. Each track
 - [TypeScript curriculum](learning-path/typescript.md)
 - [NestJS curriculum](learning-path/nestjs.md)
 - [Lesson template](lesson-template.md)
+
+## Current authored lessons
+
+- [TypeScript 01 — Typed functions](lessons/typescript/01-typed-functions.md)
+- [Go 01 — Functions and errors](lessons/go/01-functions-and-errors.md)
+- [Rust 01 — Functions and strings](lessons/rust/01-functions-and-strings.md)
+- [NestJS 01 — Providers and dependency injection](lessons/nestjs/01-providers-and-dependency-injection.md)
