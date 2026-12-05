@@ -70,14 +70,61 @@ export function recordRun(state: ProgressState, exerciseId: string, status: RunS
   }
 }
 
-export function completeLessonIfDone(state: ProgressState, lessonId: string, exerciseIds: string[], now: string): boolean {
-  const lesson = (state.lessons[lessonId] ??= emptyLesson());
-  if (lesson.completedAt) return false;
-  if (exerciseIds.length && exerciseIds.every(id => state.exercises[id]?.passedAt)) {
-    lesson.completedAt = now;
-    return true;
-  }
-  return false;
+/** What a lesson requires as evidence of completion (from docs/curriculum-architecture.md). */
+export interface LessonShape { id: string; exerciseIds: string[]; traceCount: number; explainBackCount: number }
+
+export const EXPLAIN_BACK_MIN_CHARS = 40;
+
+export interface LessonEvidence {
+  exercisesPassed: number;
+  exercisesTotal: number;
+  independentlySolved: number;
+  predictionsCommitted: number;
+  tracesTotal: number;
+  explainBackAnswered: number;
+  explainBackTotal: number;
+  hintsUsed: number;
+  solutionsViewedBeforePass: number;
+  attempts: number;
+  reviewsDone: number;
+  complete: boolean;
+}
+
+export function lessonEvidence(state: ProgressState, lesson: LessonShape): LessonEvidence {
+  const progress = state.lessons[lesson.id];
+  const exercises = lesson.exerciseIds.map(id => state.exercises[id]);
+  const exercisesPassed = exercises.filter(ex => ex?.passedAt).length;
+  let predictionsCommitted = 0;
+  for (let i = 0; i < lesson.traceCount; i++) if (progress?.revealed[i] && (progress.predictions[i] ?? '').trim()) predictionsCommitted++;
+  let explainBackAnswered = 0;
+  for (let i = 0; i < lesson.explainBackCount; i++) if ((progress?.explainBack[i] ?? '').trim().length >= EXPLAIN_BACK_MIN_CHARS) explainBackAnswered++;
+  return {
+    exercisesPassed,
+    exercisesTotal: lesson.exerciseIds.length,
+    independentlySolved: exercises.filter(ex => independentlySolved(ex)).length,
+    predictionsCommitted,
+    tracesTotal: lesson.traceCount,
+    explainBackAnswered,
+    explainBackTotal: lesson.explainBackCount,
+    hintsUsed: exercises.reduce((sum, ex) => sum + (ex?.hintsRevealed ?? 0), 0),
+    solutionsViewedBeforePass: exercises.filter(ex => ex?.solutionViewedBeforePass || (ex?.solutionViewedAt && !ex.passedAt)).length,
+    attempts: exercises.reduce((sum, ex) => sum + (ex?.attempts ?? 0), 0),
+    reviewsDone: Object.keys(progress?.reviewsDone ?? {}).length,
+    complete: lesson.exerciseIds.length > 0 && exercisesPassed === lesson.exerciseIds.length
+      && predictionsCommitted === lesson.traceCount && explainBackAnswered === lesson.explainBackCount,
+  };
+}
+
+/**
+ * Marks a lesson complete once all evidence is present: every IDE exercise passed, every
+ * trace prediction committed before its explanation was revealed, every explain-back answered.
+ */
+export function completeLessonIfDone(state: ProgressState, lesson: LessonShape, now: string): boolean {
+  const progress = (state.lessons[lesson.id] ??= emptyLesson());
+  if (progress.completedAt) return false;
+  if (!lessonEvidence(state, lesson).complete) return false;
+  progress.completedAt = now;
+  return true;
 }
 
 export const REVIEW_OFFSET_MS: Record<ReviewWhen, number> = { immediate: 0, '1d': 86_400_000, '7d': 7 * 86_400_000, '30d': 30 * 86_400_000 };

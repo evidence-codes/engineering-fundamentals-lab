@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EMPTY_PROGRESS, completeLessonIfDone, independentlySolved, migrate, recordRun, reviewSchedule } from './progress.ts';
+import { EMPTY_PROGRESS, completeLessonIfDone, lessonEvidence, independentlySolved, migrate, recordRun, reviewSchedule } from './progress.ts';
 import { issueAttemptToken, verifyAttemptToken } from './attempt-token.ts';
 import { SlidingWindowLimiter } from './rate-limit.ts';
 
@@ -24,13 +24,26 @@ test('sandbox errors are not counted as attempts', () => {
   assert.equal(state.exercises.x.attempts, 0);
 });
 
-test('a lesson completes only when every exercise has passed', () => {
+test('a lesson completes only with full evidence: exercises, predictions and explain-back', () => {
   const state = fresh();
+  const shape = { id: 'l', exerciseIds: ['a', 'b'], traceCount: 1, explainBackCount: 1 };
   recordRun(state, 'a', 'passed', undefined, '2026-01-01T00:00:00Z');
-  assert.equal(completeLessonIfDone(state, 'l', ['a', 'b'], '2026-01-01T00:00:00Z'), false);
-  recordRun(state, 'b', 'passed', undefined, '2026-01-02T00:00:00Z');
-  assert.equal(completeLessonIfDone(state, 'l', ['a', 'b'], '2026-01-02T00:00:00Z'), true);
+  recordRun(state, 'b', 'passed', undefined, '2026-01-01T00:00:00Z');
+  assert.equal(completeLessonIfDone(state, shape, '2026-01-01T00:00:00Z'), false, 'exercises alone are not enough');
+  state.lessons.l.predictions[0] = 'prints 3';
+  state.lessons.l.revealed[0] = true;
+  state.lessons.l.explainBack[0] = 'too short';
+  assert.equal(completeLessonIfDone(state, shape, '2026-01-01T00:00:00Z'), false, 'explain-back must be a real answer');
+  state.lessons.l.explainBack[0] = 'A real answer that explains the idea in the learner\'s own words.';
+  assert.equal(completeLessonIfDone(state, shape, '2026-01-02T00:00:00Z'), true);
   assert.equal(state.lessons.l.completedAt, '2026-01-02T00:00:00Z');
+  assert.equal(lessonEvidence(state, shape).independentlySolved, 2);
+});
+
+test('a revealed trace without a prediction does not count as evidence', () => {
+  const state = fresh();
+  state.lessons.l = { predictions: { 0: '  ' }, revealed: { 0: true }, explainBack: {}, reviewsDone: {} };
+  assert.equal(lessonEvidence(state, { id: 'l', exerciseIds: [], traceCount: 1, explainBackCount: 0 }).predictionsCommitted, 0);
 });
 
 test('reviews are scheduled relative to lesson completion', () => {

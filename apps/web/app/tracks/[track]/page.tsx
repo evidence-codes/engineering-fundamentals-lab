@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTrack, getTracks, lessonIndex } from '@/lib/curriculum';
 import LessonStatus from '@/components/LessonStatus';
+import ReleaseBadge, { RELEASE_DESCRIPTION, RELEASE_LABEL } from '@/components/ReleaseBadge';
+import type { ReleaseState } from '@efl/shared';
 
 export function generateStaticParams() { return getTracks().map(track => ({ track: track.id })); }
 
@@ -21,7 +23,14 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
       <p className="eyebrow">Track</p>
       <h1>{track.name}</h1>
       <p className="lead">{track.description}</p>
-      <p className="muted">{track.publishedLessonCount} of {track.plannedLessonCount} planned lessons are published with verified exercises. Unpublished roadmap entries are listed so you can see where the track is going; they are not clickable.</p>
+      <p className="muted">
+        {track.writtenLessonCount} of {track.plannedLessonCount} planned lessons are written and connected to the IDE; {track.runnerVerifiedLessonCount} have every exercise verified in the sandbox runner; {track.publishedLessonCount} are published (reviewed by a person and runner-verified).
+        Outlined lessons are listed so you can see where the track is going; they are not clickable.
+      </p>
+      <details className="small legend">
+        <summary>What the release states mean</summary>
+        <dl>{(['outlined', 'draft', 'ide-connected', 'runner-verified', 'reviewed', 'published'] as ReleaseState[]).map(state => <div key={state}><dt>{RELEASE_LABEL[state]}</dt><dd>{RELEASE_DESCRIPTION[state]}</dd></div>)}</dl>
+      </details>
       {units.map((unit, unitIndex) => (
         <section key={unit} className="unit">
           <h2>Unit {unitIndex + 1} — {unit}</h2>
@@ -32,7 +41,8 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
                 <li key={entry.slug} className={lesson ? 'published' : 'planned'}>
                   <span className="num">{String(entry.number).padStart(2, '0')}</span>
                   {lesson ? <Link href={`/lessons/${lesson.id}`}>{entry.title}</Link> : <span>{entry.title}</span>}
-                  {lesson ? <LessonStatus lessonId={lesson.id} exerciseIds={lesson.exerciseIds} /> : <span className="badge muted-badge">Not yet published</span>}
+                  <ReleaseBadge state={entry.state} />
+                  {lesson && <LessonStatus lessonId={lesson.id} exerciseIds={lesson.exerciseIds} />}
                 </li>
               );
             })}

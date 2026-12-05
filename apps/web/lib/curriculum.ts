@@ -15,11 +15,11 @@ export function allLessons(): PublicLesson[] { return curriculum.lessons; }
 export function allExercises(): PublicExercise[] { return [...exercisesById.values()]; }
 
 /** Light-weight index used by client components for progress summaries and navigation. */
-export interface LessonIndexEntry { id: string; track: TrackId; number: number; title: string; exerciseIds: string[]; review: PublicLesson['review'] }
+export interface LessonIndexEntry { id: string; track: TrackId; number: number; title: string; exerciseIds: string[]; traceCount: number; explainBackCount: number; review: PublicLesson['review']; state: PublicLesson['release']['state'] }
 export function lessonIndex(track?: TrackId): LessonIndexEntry[] {
   return curriculum.lessons
     .filter(lesson => !track || lesson.track === track)
-    .map(lesson => ({ id: lesson.id, track: lesson.track, number: lesson.number, title: lesson.title, exerciseIds: lesson.exercises.map(e => e.id), review: lesson.review }));
+    .map(lesson => ({ id: lesson.id, track: lesson.track, number: lesson.number, title: lesson.title, exerciseIds: lesson.exercises.map(e => e.id), traceCount: lesson.trace.length, explainBackCount: lesson.explainBack.length, review: lesson.review, state: lesson.release.state }));
 }
 
 export function neighbours(lesson: PublicLesson): { previous?: PublicLesson; next?: PublicLesson } {
@@ -27,3 +27,10 @@ export function neighbours(lesson: PublicLesson): { previous?: PublicLesson; nex
   const index = list.findIndex(item => item.id === lesson.id);
   return { previous: list[index - 1], next: list[index + 1] };
 }
+
+export function lessonShape(lesson: PublicLesson) {
+  return { id: lesson.id, exerciseIds: lesson.exercises.map(e => e.id), traceCount: lesson.trace.length, explainBackCount: lesson.explainBack.length };
+}
+
+/** Recommended learning order from PROJECT_CONTEXT.md: TypeScript → Go → Rust → NestJS. */
+export const RECOMMENDED_TRACK_ORDER: TrackId[] = ['typescript', 'go', 'rust', 'nestjs'];

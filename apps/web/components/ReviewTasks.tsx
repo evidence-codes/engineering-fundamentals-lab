@@ -13,7 +13,7 @@ export default function ReviewTasks({ lessonId, review }: { lessonId: string; re
   return (
     <section>
       <h2>Retrieval and delayed review</h2>
-      <p className="muted">{completed ? 'Scheduled from the time you completed this lesson.' : 'These are scheduled when every exercise in this lesson has passed.'}</p>
+      <p className="muted">{completed ? 'Scheduled from the time you completed this lesson.' : 'These are scheduled once the lesson is complete: every exercise passed, every trace predicted and every explain-back answered.'}</p>
       <ul className="review-list">
         {review.map(item => {
           const due = completed !== undefined ? completed + REVIEW_OFFSET_MS[item.when] : undefined;
@@ -22,7 +22,7 @@ export default function ReviewTasks({ lessonId, review }: { lessonId: string; re
           return (
             <li key={item.when} className={done ? 'done' : ''}>
               <span className="badge">{WHEN_LABEL[item.when]}</span>
-              <Markdown inline>{item.task}</Markdown>
+              <span className="review-task"><Markdown inline>{item.task}</Markdown></span>
               <span className="review-state">
                 {done ? `Done ${new Date(done).toLocaleDateString()}` : due === undefined ? 'Not scheduled yet' : isDue ? (
                   <button className="btn small" onClick={() => progressStore.update(state => { (state.lessons[lessonId] ??= emptyLesson()).reviewsDone[item.when] = new Date().toISOString(); })}>Mark reviewed</button>

@@ -1,16 +1,16 @@
 'use client';
 import { useState } from 'react';
 import { progressStore, useProgress } from '@/lib/local-progress-store';
-import { emptyLesson } from '@/lib/progress';
+import { completeLessonIfDone, emptyLesson, type LessonShape } from '@/lib/progress';
 import Markdown from './Markdown';
 
-export default function TraceBlock({ lessonId, index, trace }: { lessonId: string; index: number; trace: { prompt: string; code: string; answer: string } }) {
+export default function TraceBlock({ lessonId, index, trace, shape }: { lessonId: string; index: number; trace: { prompt: string; code: string; answer: string }; shape: LessonShape }) {
   const progress = useProgress();
   const saved = progress.lessons[lessonId];
   const [draft, setDraft] = useState<string | undefined>(undefined);
   const prediction = draft ?? saved?.predictions[index] ?? '';
   const revealed = Boolean(saved?.revealed[index]);
-  const persist = (mutate: (l: ReturnType<typeof emptyLesson>) => void) => progressStore.update(state => { mutate(state.lessons[lessonId] ??= emptyLesson()); });
+  const persist = (mutate: (l: ReturnType<typeof emptyLesson>) => void) => progressStore.update(state => { mutate(state.lessons[lessonId] ??= emptyLesson()); completeLessonIfDone(state, shape, new Date().toISOString()); });
 
   return (
     <div className="trace">

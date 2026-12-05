@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { allLessons, getLesson, getTrack, neighbours } from '@/lib/curriculum';
+import { allLessons, getLesson, getTrack, lessonShape, neighbours } from '@/lib/curriculum';
+import ReleaseBadge, { RELEASE_DESCRIPTION } from '@/components/ReleaseBadge';
+import LessonEvidence from '@/components/LessonEvidence';
 import Markdown from '@/components/Markdown';
 import TraceBlock from '@/components/TraceBlock';
 import ExplainBack from '@/components/ExplainBack';
@@ -22,11 +24,13 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
   if (!lesson) notFound();
   const track = getTrack(lesson.track)!;
   const { previous, next } = neighbours(lesson);
+  const shape = lessonShape(lesson);
   return (
     <main className="page narrow lesson" style={{ '--accent': track.color } as React.CSSProperties}>
       <nav className="crumbs" aria-label="Breadcrumb"><Link href={`/tracks/${track.id}`}>{track.name}</Link> / Unit: {lesson.unit} / Lesson {String(lesson.number).padStart(2, '0')}</nav>
       <h1>{lesson.title}</h1>
-      <p className="muted">About {lesson.minutes} minutes · {lesson.exercises.length} IDE exercises</p>
+      <p className="muted">About {lesson.minutes} minutes · {lesson.exercises.length} IDE exercises · <ReleaseBadge state={lesson.release.state} /></p>
+      <p className="muted small">Release state: {RELEASE_DESCRIPTION[lesson.release.state]}</p>
 
       <section className="panel">
         <h2>Objectives</h2>
@@ -36,12 +40,18 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
         )}
       </section>
 
+      <section className="panel recall">
+        <h2>Recall before reading</h2>
+        <p className="muted small">Answer these from memory first — on paper or in your head. Retrieving what you already know makes the new material stick, and shows you what to watch for.</p>
+        <ol>{lesson.recall.map(q => <li key={q}><Markdown inline>{q}</Markdown></li>)}</ol>
+      </section>
+
       <article className="prose"><Markdown>{lesson.body}</Markdown></article>
 
       <section>
         <h2>Trace before running</h2>
         <p className="muted">Write your prediction first. The explanation unlocks once you have committed to an answer.</p>
-        {lesson.trace.map((trace, index) => <TraceBlock key={index} lessonId={lesson.id} index={index} trace={trace} />)}
+        {lesson.trace.map((trace, index) => <TraceBlock key={index} lessonId={lesson.id} index={index} trace={trace} shape={shape} />)}
       </section>
 
       <section>
@@ -58,7 +68,8 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
         </div>
       </section>
 
-      <ExplainBack lessonId={lesson.id} questions={lesson.explainBack} />
+      <ExplainBack lessonId={lesson.id} questions={lesson.explainBack} shape={shape} />
+      <LessonEvidence shape={shape} />
       <ReviewTasks lessonId={lesson.id} review={lesson.review} />
 
       <nav className="pager" aria-label="Lesson navigation">

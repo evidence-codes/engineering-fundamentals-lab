@@ -2,20 +2,21 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { PublicExercise, RunResult, RunErrorBody } from '@efl/shared';
+import type { PublicExercise, ReferenceSolution, ReleaseState, RunResult, RunErrorBody } from '@efl/shared';
 import { progressStore, useProgress } from '@/lib/local-progress-store';
-import { completeLessonIfDone, emptyExercise, independentlySolved, recordRun } from '@/lib/progress';
+import { completeLessonIfDone, emptyExercise, independentlySolved, lessonEvidence, recordRun, type LessonShape } from '@/lib/progress';
+import ReleaseBadge from './ReleaseBadge';
 import Markdown from './Markdown';
 
 const CodeEditor = dynamic(() => import('./CodeEditor'), { ssr: false, loading: () => <div className="editor-loading">Loading editor…</div> });
 
-type Tab = 'tests' | 'problems' | 'output' | 'hints' | 'solution';
+type Tab = 'tests' | 'problems' | 'output' | 'hints' | 'starter' | 'solution';
 type MobileView = 'task' | 'code' | 'results';
 const KIND_LABEL = { guided: 'Guided', challenge: 'Challenge', debug: 'Debug' } as const;
 
 export interface WorkbenchProps {
   exercise: PublicExercise;
-  lesson: { id: string; title: string; number: number; exercises: { id: string; title: string; kind: PublicExercise['kind'] }[] };
+  lesson: { id: string; title: string; number: number; release: ReleaseState; shape: LessonShape; exercises: { id: string; title: string; kind: PublicExercise['kind'] }[] };
   track: { id: string; name: string; color: string };
   nav: { id: string; number: number; title: string; exerciseIds: string[] }[];
 }
@@ -31,7 +32,7 @@ export default function Workbench({ exercise, lesson, track, nav }: WorkbenchPro
   const [tab, setTab] = useState<Tab>('tests');
   const [mobileView, setMobileView] = useState<MobileView>('task');
   const [navOpen, setNavOpen] = useState(false);
-  const [solution, setSolution] = useState<string | null>(null);
+  const [solution, setSolution] = useState<ReferenceSolution | null>(null);
   const [solutionError, setSolutionError] = useState<string | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -63,7 +64,7 @@ export default function Workbench({ exercise, lesson, track, nav }: WorkbenchPro
       progressStore.update(state => {
         recordRun(state, exercise.id, runResult.status, data.attemptToken, now);
         state.exercises[exercise.id].draft = code;
-        completeLessonIfDone(state, lesson.id, lesson.exercises.map(e => e.id), now);
+        completeLessonIfDone(state, lesson.shape, now);
       });
     } catch {
       setRequestError('Could not reach the server. Check your connection and try again.');
@@ -88,7 +89,7 @@ export default function Workbench({ exercise, lesson, track, nav }: WorkbenchPro
     if (!ex.passedAt && !window.confirm('Viewing the reference solution now means this exercise will be recorded as "passed with help". Continue?')) return;
     setSolutionError(null);
     const response = await fetch('/api/solution', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ exerciseId: exercise.id, token: ex.attemptToken }) });
-    const data = await response.json().catch(() => ({})) as { solution?: string; error?: string };
+    const data = await response.json().catch(() => ({})) as { solution?: ReferenceSolution; error?: string };
     if (!response.ok || !data.solution) { setSolutionError(data.error ?? 'Could not load the solution.'); return; }
     setSolution(data.solution);
     progressStore.update(state => { const entry = (state.exercises[exercise.id] ??= emptyExercise()); entry.solutionViewedAt ??= new Date().toISOString(); });
@@ -145,6 +146,7 @@ export default function Workbench({ exercise, lesson, track, nav }: WorkbenchPro
           <span className="eyebrow">{track.name} · Lesson {String(lesson.number).padStart(2, '0')} · {KIND_LABEL[exercise.kind]}</span>
         </div>
         <h1>{exercise.title}</h1>
+        <p className="small"><ReleaseBadge state={lesson.release} /> {exercise.runnerVerified ? <span className="badge ok" title="The reference solution passes and the starter fails in the real sandbox for this exact content.">Exercise runner-verified</span> : <span className="badge warn" title="This exercise's current content has not been verified against the sandbox runner.">Exercise not yet verified</span>}</p>
         <p className="small"><Link href={`/lessons/${lesson.id}`}>Read the lesson: {lesson.title} ↗</Link></p>
         <div className="prose"><Markdown>{exercise.instructions}</Markdown></div>
         <div className="exercise-switch">
@@ -168,9 +170,9 @@ export default function Workbench({ exercise, lesson, track, nav }: WorkbenchPro
 
       <section className="wb-results" aria-label="Results">
         <div className="tabs" role="tablist">
-          {(['tests', 'problems', 'output', 'hints', 'solution'] as Tab[]).map(name => (
+          {(['tests', 'problems', 'output', 'hints', 'starter', 'solution'] as Tab[]).map(name => (
             <button key={name} role="tab" aria-selected={tab === name} className={tab === name ? 'active' : ''} onClick={() => setTab(name)}>
-              {name === 'tests' ? 'Tests' : name === 'problems' ? `Problems${problems.length ? ` (${problems.length})` : ''}` : name === 'output' ? 'Output' : name === 'hints' ? `Hints (${ex.hintsRevealed}/${exercise.hints.length})` : 'Solution'}
+              {name === 'tests' ? 'Tests' : name === 'problems' ? `Problems${problems.length ? ` (${problems.length})` : ''}` : name === 'output' ? 'Output' : name === 'hints' ? `Hints (${ex.hintsRevealed}/${exercise.hints.length})` : name === 'starter' ? 'Starter' : 'Solution'}
             </button>
           ))}
         </div>
@@ -186,7 +188,7 @@ export default function Workbench({ exercise, lesson, track, nav }: WorkbenchPro
             <div className="success">
               <p>{exercise.successFeedback}</p>
               {independentlySolved(ex) && <p className="small">Solved independently: no hints and no reference solution before passing.</p>}
-              <p>{nextExercise ? <Link href={`/ide/${nextExercise.id}`}>Next: {KIND_LABEL[nextExercise.kind]} — {nextExercise.title} →</Link> : nextLesson ? <Link href={`/lessons/${nextLesson.id}`}>Lesson complete. Next lesson: {nextLesson.title} →</Link> : <Link href={`/lessons/${lesson.id}`}>Lesson complete — finish the explain-back questions →</Link>}</p>
+              <p>{nextExercise ? <Link href={`/ide/${nextExercise.id}`}>Next: {KIND_LABEL[nextExercise.kind]} — {nextExercise.title} →</Link> : lessonEvidence(progress, lesson.shape).complete ? (nextLesson ? <Link href={`/lessons/${nextLesson.id}`}>Lesson complete. Next lesson: {nextLesson.title} →</Link> : <Link href={`/lessons/${lesson.id}`}>Lesson complete. Back to the lesson →</Link>) : <Link href={`/lessons/${lesson.id}#evidence`}>All exercises passed. Finish the trace predictions and explain-back to complete the lesson →</Link>}</p>
             </div>
           )}
 
@@ -212,9 +214,15 @@ export default function Workbench({ exercise, lesson, track, nav }: WorkbenchPro
           {tab === 'output' && <pre className="output">{result ? (result.output || '(no output)') + (result.outputTruncated ? '\n[output truncated]' : '') : 'Run the tests to see compiler and test output.'}</pre>}
           {tab === 'hints' && (
             <div className="hints">
-              <p className="muted">Hints move from concept to approach to specifics. Try for a while before opening the next one; using hints is recorded as help.</p>
+              <p className="muted">Hints climb a ladder: concept → approach → mechanism. The last rung is the reference solution, which unlocks after a genuine attempt. Try for a while before opening the next hint; hint use is recorded as evidence of help.</p>
               <ol>{exercise.hints.slice(0, ex.hintsRevealed).map((hint, i) => <li key={i}><Markdown>{hint}</Markdown></li>)}</ol>
               {ex.hintsRevealed < exercise.hints.length ? <button className="btn" onClick={revealHint}>Reveal hint {ex.hintsRevealed + 1} of {exercise.hints.length}</button> : <p className="muted">All hints revealed.</p>}
+            </div>
+          )}
+          {tab === 'starter' && (
+            <div className="starter">
+              <p className="muted">The original starter for <code>{exercise.editableFile}</code>, read-only. Use Reset to restore it in the editor.</p>
+              <pre className="code"><code>{exercise.starter}</code></pre>
             </div>
           )}
           {tab === 'solution' && (
@@ -222,7 +230,9 @@ export default function Workbench({ exercise, lesson, track, nav }: WorkbenchPro
               {solution ? (
                 <>
                   <p className="muted">Study it, close it, then reproduce the approach from memory in the editor. Explain each difference from your attempt.</p>
-                  <pre className="code"><code>{solution}</code></pre>
+                  <pre className="code"><code>{solution.code}</code></pre>
+                  <h4>Why it works, trade-offs and alternatives</h4>
+                  <Markdown>{solution.notes}</Markdown>
                 </>
               ) : ex.attemptToken ? (
                 <>

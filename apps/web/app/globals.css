@@ -166,3 +166,22 @@ textarea { width: 100%; background: #0a0e14; color: var(--text); border: 1px sol
   .mobile-tabs button.primary { background: #2563eb; color: white; font-weight: 600; }
   .review-list li { flex-wrap: wrap; }
 }
+
+/* Release states, evidence and recall */
+.badge.info { color: var(--accent, #3b82f6); border-color: currentColor; }
+.badge.release { font-weight: 600; }
+.roadmap li .badge.release { margin-left: auto; }
+.roadmap li .badge.release + .badge { margin-left: 0.4rem; }
+.legend dl { display: grid; gap: 0.4rem; margin: 0.5rem 0 0; }
+.legend dt { font-weight: 600; }
+.legend dd { margin: 0; color: var(--muted); }
+.evidence .checklist { list-style: none; padding: 0; margin: 0.5rem 0; }
+.evidence .checklist li { padding: 0.2rem 0; }
+.evidence .checklist li.done .mark { color: var(--ok); }
+.evidence .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; margin: 0.75rem 0; }
+.evidence .facts div { border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.6rem; }
+.evidence .facts dt { font-size: 0.75rem; color: var(--muted); }
+.evidence .facts dd { margin: 0; font-weight: 600; }
+.recommended h2 { margin: 0.2rem 0; }
+.starter pre.code { max-height: 60vh; overflow: auto; }
+.review-task { flex: 1; }
