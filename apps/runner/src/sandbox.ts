@@ -64,6 +64,21 @@ export async function destroyContainer(name: string): Promise<void> {
   await docker(['rm', '-f', name]);
 }
 
+const DAEMON_UNREACHABLE = /^(Cannot connect to the Docker daemon|error during connect|failed to connect to the docker API)/im;
+
+/**
+ * Decide whether a finished `docker run` failed because of docker itself rather than the learner's program.
+ * Exit 125 is docker's own failure code (unknown image, daemon error). When the daemon is unreachable the
+ * CLI exits 1 instead; that case is recognised only with empty stdout, because every sandbox script
+ * prints a marker to stdout, so a program that ran cannot produce it.
+ */
+export function dockerFailure(code: number | null, stdout: string, stderr: string): string | undefined {
+  const tail = stderr.trim().split('\n').slice(-3).join('\n');
+  if (code === 125) return tail || 'docker run failed';
+  if (code !== 0 && stdout.trim() === '' && DAEMON_UNREACHABLE.test(stderr)) return tail;
+  return undefined;
+}
+
 export function runInSandbox(options: SandboxOptions): Promise<SandboxResult> {
   const name = `efl-${randomUUID()}`;
   const started = Date.now();
@@ -105,9 +120,8 @@ export function runInSandbox(options: SandboxOptions): Promise<SandboxResult> {
     };
     child.on('error', error => void finish(1, `Could not start the sandbox: ${error.message}`));
     child.on('close', code => {
-      const err = stderr.toString();
-      // Exit 125 means docker itself failed (unknown image, daemon error) rather than the learner's program.
-      if (code === 125 && !timedOut) void finish(125, err.trim().split('\n').slice(-3).join('\n') || 'docker run failed');
+      const failure = timedOut ? undefined : dockerFailure(code, stdout.toString(), stderr.toString());
+      if (failure) void finish(code ?? 1, failure);
       else void finish(code ?? 1);
     });
   });

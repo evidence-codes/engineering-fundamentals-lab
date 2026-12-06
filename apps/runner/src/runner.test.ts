@@ -10,7 +10,7 @@ import { parseGoBuildErrors, parseGoTestJson, parseNodeResults, parseRustDiagnos
 import { RequestError, interpret, validateRunRequest } from './execute.ts';
 import { ConcurrencyGate, RateLimiter } from './queue.ts';
 import { buildServer } from './server.ts';
-import { sandboxArgs, type SandboxResult } from './sandbox.ts';
+import { dockerFailure, sandboxArgs, type SandboxResult } from './sandbox.ts';
 import { RESULTS_MARKER } from './languages.ts';
 
 const goExercise: RegistryExercise = { id: 'go-01-challenge', track: 'go', language: 'go', editableFile: 'solution.go', testFiles: { 'hidden_test.go': 'package lab' }, testNames: ['TestA', 'TestB'], crates: [], limits: { timeoutMs: 5000, memoryMb: 256 } };
@@ -98,6 +98,17 @@ test('timeouts, memory kills, infra errors and silent crashes are interpreted ex
   const line = (test: string) => JSON.stringify({ Action: 'pass', Test: test });
   const passing = interpret(goExercise, '', raw({ stdout: `${RESULTS_MARKER}\n${line('TestA')}\n${line('TestB')}\n` }));
   assert.equal(passing.status, 'passed');
+});
+
+test('docker failures are infrastructure errors, never learner failures', () => {
+  const daemon = 'Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?';
+  assert.equal(dockerFailure(1, '', daemon), daemon);
+  assert.match(dockerFailure(125, '', 'docker: Error response from daemon: No such image: efl-go-runner:dev.') ?? '', /No such image/);
+  assert.equal(dockerFailure(125, '', ''), 'docker run failed');
+  // A program that ran always printed a harness marker to stdout, so its own stderr cannot fake a daemon failure.
+  assert.equal(dockerFailure(1, `${RESULTS_MARKER}\n`, daemon), undefined);
+  assert.equal(dockerFailure(1, '', 'panic: runtime error'), undefined);
+  assert.equal(dockerFailure(0, '', daemon), undefined);
 });
 
 test('a run where some registered tests never reported is not a pass', () => {
