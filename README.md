@@ -4,6 +4,10 @@ A browser-first engineering learning environment. Written lessons connect to exe
 
 No VS Code or local toolchain is needed to learn: everything happens in the browser.
 
+![A Go lesson page](docs/screenshots/go-lesson.png)
+
+![The Go debug exercise in the IDE after a run in the sandbox](docs/screenshots/go-ide-run.png)
+
 ## Source of truth
 
 Read these before changing curriculum or architecture:
