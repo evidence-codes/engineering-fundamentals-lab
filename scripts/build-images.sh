@@ -18,7 +18,8 @@ build() {
   local secret=()
   # EFL_EXTRA_CA: optional CA bundle for builds behind a TLS-intercepting proxy (passed as a build secret).
   if [[ -n "${EFL_EXTRA_CA:-}" ]]; then secret=(--secret "id=extra_ca,src=$EFL_EXTRA_CA"); fi
-  docker build "${secret[@]}" -f "apps/runner/images/Dockerfile.$lang" -t "$name:$TAG" .
+  # ${secret[@]+...} keeps an empty array safe under `set -u` in bash 3.2 (the macOS default).
+  docker build ${secret[@]+"${secret[@]}"} -f "apps/runner/images/Dockerfile.$lang" -t "$name:$TAG" .
 }
 
 targets=("${@:-go node rust}")

@@ -108,39 +108,23 @@ Known limits of this boundary: containers share the host kernel. For a public de
 
 ## Run locally
 
-Requirements: Node.js 22+, Docker Engine (daemon running).
+Requirements: Node.js 22+ and Docker (Docker Desktop on macOS) with the daemon running.
+
+Build the sandbox image for the language you want to practise (`go`, `node` for TypeScript and NestJS, or `rust`). If Docker Hub rate-limits you, set `EFL_BASE_MIRROR=mirror.gcr.io/library`.
 
 ```bash
-npm install
+bash scripts/build-images.sh go
 ```
+
+Start everything in one terminal, then open http://localhost:3000. Ctrl-C stops both services.
 
 ```bash
-cp .env.example .env.local
+npm run lab
 ```
 
-Generate a secret and put it in `.env.local` as `RUNNER_SHARED_SECRET`. The web app and the runner must share it.
+`npm run lab` installs dependencies on first run, creates `.env.local` with a fresh `RUNNER_SHARED_SECRET` if there is none, checks that Docker is running and which sandbox images exist, builds the curriculum, and starts the runner and the web app with labelled output (`[runner]`, `[web]`). `npm run lab -- go rust` also builds those images first if they are missing. Exercises in a language whose image is not built report that the sandbox is unavailable rather than failing your code.
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-Build the three sandbox images (Go 1.24, Rust 1.85 with tokio/serde, and Node 22 with TypeScript 5.7 and NestJS 10). If Docker Hub rate-limits you, set `EFL_BASE_MIRROR=mirror.gcr.io/library`.
-
-```bash
-npm run runner:images
-```
-
-Start the runner (terminal 1):
-
-```bash
-set -a; . ./.env.local; set +a; npm run runner:dev
-```
-
-Start the web app (terminal 2), then open http://localhost:3000:
-
-```bash
-set -a; . ./.env.local; set +a; npm run dev
-```
+To run the two services separately instead (for example in production-like setups), load `.env.local` into each shell and use `npm run runner:dev` and `npm run dev`. The runner must stay on loopback or a private network; only the web app talks to it.
 
 ## Verify
 

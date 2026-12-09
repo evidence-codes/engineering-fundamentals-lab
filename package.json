@@ -12,6 +12,7 @@
     "curriculum:build": "tsx scripts/curriculum/build.ts",
     "curriculum:check": "tsx scripts/curriculum/build.ts --check",
     "dev": "npm run curriculum:build && npm run dev -w apps/web",
+    "lab": "bash scripts/lab.sh",
     "build": "npm run curriculum:build && npm run build -w apps/runner && npm run build -w apps/web",
     "start": "npm run start -w apps/web",
     "runner:dev": "npm run curriculum:build && npm run dev -w apps/runner",
