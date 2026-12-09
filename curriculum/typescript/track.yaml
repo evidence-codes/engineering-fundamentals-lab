@@ -2,6 +2,7 @@
 id: typescript
 name: TypeScript
 description: "Explicit modelling, type-system reasoning, runtime boundaries and async application code."
+audience: "Developers who already write JavaScript or TypeScript for real applications. It assumes you are comfortable with variables, functions, objects, arrays, modules and async/await, and concentrates on modelling with the type system and checking data at runtime boundaries. It is not a first programming course."
 color: "#3178C6"
 completionStandard: "a typed client library with clear public types, safe input/output boundaries, predictable error behaviour, tests, documentation, and examples. Explain where static types end and runtime validation begins."
 units:

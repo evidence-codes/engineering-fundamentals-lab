@@ -13,6 +13,8 @@ export const trackSchema = z.object({
   id: z.enum(['typescript', 'go', 'rust', 'nestjs']),
   name: nonEmpty,
   description: nonEmpty,
+  /** Who the track is written for and what it assumes you already know. */
+  audience: nonEmpty,
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   units: z.array(z.object({
     title: nonEmpty,

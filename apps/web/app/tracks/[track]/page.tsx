@@ -23,6 +23,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
       <p className="eyebrow">Track</p>
       <h1>{track.name}</h1>
       <p className="lead">{track.description}</p>
+      <section className="callout audience"><h2>Who this track is for</h2><p>{track.audience}</p></section>
       <p className="muted">
         {track.writtenLessonCount} of {track.plannedLessonCount} planned lessons are written and connected to the IDE; {track.runnerVerifiedLessonCount} have every exercise verified in the sandbox runner; {track.publishedLessonCount} are published (reviewed by a person and runner-verified).
         Outlined lessons are listed so you can see where the track is going; they are not clickable.

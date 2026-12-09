@@ -71,6 +71,8 @@ export interface PublicTrack {
   id: TrackId;
   name: string;
   description: string;
+  /** Who the track is written for and what it assumes you already know. */
+  audience: string;
   color: string;
   language: Language;
   completionStandard: string;

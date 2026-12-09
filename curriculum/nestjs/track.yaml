@@ -2,6 +2,7 @@
 id: nestjs
 name: NestJS
 description: "Framework internals, dependency injection, API architecture, persistence, security and operations."
+audience: "Developers who build Node.js backends in TypeScript and want to understand what NestJS does underneath. Complete the TypeScript track's foundations first; no prior NestJS is assumed."
 color: "#E0234E"
 completionStandard: "tested API with explicit module boundaries, validated inputs, authentication and authorization, transaction-safe persistence, robust integrations, observability, and tenant isolation verified by adversarial tests."
 units:

@@ -1,4 +1,19 @@
 {
+  "go-00-challenge": {
+    "fingerprint": "21e96a38b137a671af080d2aa5d2d689",
+    "verifiedAt": "2026-12-09T09:15:51.551Z",
+    "tests": 7
+  },
+  "go-00-debug": {
+    "fingerprint": "a691f6068b6e2f8e29520791cc21cf66",
+    "verifiedAt": "2026-12-09T09:15:51.551Z",
+    "tests": 5
+  },
+  "go-00-guided": {
+    "fingerprint": "d2ea0ec20f240d8a2d81eeb6bb8c657b",
+    "verifiedAt": "2026-12-09T09:15:51.551Z",
+    "tests": 6
+  },
   "go-01-challenge": {
     "fingerprint": "1326f6eabf87f92719ae6f69f2a2502a",
     "verifiedAt": "2026-12-05T21:42:16.510Z",

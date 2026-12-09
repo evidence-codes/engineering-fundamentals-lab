@@ -7,7 +7,7 @@ This document defines sequence, scope, progression, and completion standards for
 | Track | Planned lessons | Role | Capstone |
 |---|---:|---|---|
 | TypeScript | 35 | Explicit modelling, type-system reasoning, runtime boundaries, async application code | Typed SDK |
-| Go | 45 | Language fundamentals, explicit errors, standard library, concurrency, backend systems | Durable job-processing HTTP service |
+| Go | 45 + lesson 0 | Language fundamentals, explicit errors, standard library, concurrency, backend systems | Durable job-processing HTTP service |
 | Rust | 50 | Ownership, borrowing, lifetimes, safe systems programming, async and performance | Constrained task runner |
 | NestJS | 40 | Framework internals, dependency injection, API architecture, persistence, security and operations | Multi-tenant production API |
 | **Total** | **170** | | |
@@ -70,9 +70,12 @@ These are planning targets, not proof that lessons exist. Count a lesson only wh
 
 **Capstone standard:** a typed client library with clear public types, safe input/output boundaries, predictable error behaviour, tests, documentation, and examples. Explain where static types end and runtime validation begins.
 
-## Go — 45 lessons
+## Go — 45 lessons (plus lesson 0)
 
-### Unit 1: Language foundations (1–10)
+Lesson 0 is an orientation phrasebook for developers arriving from TypeScript: it translates every piece of Go syntax that lessons 1–2 use, so no lesson relies on syntax it has not yet explained. Later lessons still explain each construct in depth when it is their topic.
+
+### Unit 1: Language foundations (0–10)
+0. Reading Go code
 1. Functions, multiple returns, and errors
 2. Packages, main, and program execution
 3. Variables, constants, and short declarations

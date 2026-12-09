@@ -2,6 +2,7 @@
 id: rust
 name: Rust
 description: "Ownership, borrowing, lifetimes, safe systems programming, async and performance."
+audience: "Developers who already write JavaScript or TypeScript and have done the foundations of the Go track, or have similar experience with a compiled, statically typed language. No prior Rust is assumed. It is not a first programming course."
 color: "#D97706"
 completionStandard: "a constrained task runner with explicit resource ownership, safe process execution, cancellation, bounded concurrency, robust errors, tests, and documented safety boundaries."
 units:

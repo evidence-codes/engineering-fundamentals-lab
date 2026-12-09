@@ -23,9 +23,11 @@ Read these before changing curriculum or architecture:
 | Track | Planned | Written + IDE-connected | Runner-verified | Reviewed / Published |
 |---|---|---|---|---|
 | TypeScript | 35 | 12 | 12 | 0 |
-| Go | 45 | 12 | 12 | 0 |
+| Go | 46 (45 + lesson 0) | 13 | 13 | 0 |
 | Rust | 50 | 12 | 12 | 0 |
 | NestJS | 40 | 12 | 12 | 0 |
+
+Each track page says who the track is written for. The tracks assume you already program in JavaScript or TypeScript; they are not a first programming course. Go starts with lesson 0, *Reading Go code*, a phrasebook that maps every piece of syntax the early lessons use onto its TypeScript equivalent.
 
 The release states are those of the architecture document, and the build computes them, so no person assigns them:
 
@@ -35,7 +37,7 @@ The release states are those of the architecture document, and the build compute
 - **Runner verified:** `npm run verify:exercises` proved that each exercise's reference solution passes and its starter fails, for the exact current content (fingerprints are in `curriculum/verification.json`).
 - **Published:** additionally requires `status: reviewed` and `reviewedBy` in the lesson. No lesson has had human review yet, so **nothing is marked Published**.
 
-The UI shows these states on the track, lesson and IDE pages. The numbers in the table above are printed by `npm run curriculum:build` (48 lessons, 100 IDE exercises at the time of writing).
+The UI shows these states on the track, lesson and IDE pages. The numbers in the table above are printed by `npm run curriculum:build` (49 lessons, 103 IDE exercises at the time of writing).
 
 `docs/lessons/` holds earlier short outline notes per lesson. They are kept as topic seeds only; the authoritative lessons live in `curriculum/`.
 

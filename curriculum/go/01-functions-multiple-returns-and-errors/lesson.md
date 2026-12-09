@@ -2,7 +2,7 @@
 id: go-01
 title: Functions, multiple returns, and errors
 minutes: 60
-prerequisites: []
+prerequisites: [go-00]
 status: draft
 ---
 
@@ -20,6 +20,8 @@ status: draft
 - What is a "zero value"? Guess the zero values of `int`, `string` and `error` in Go.
 
 ## Why this matters
+
+*New to Go syntax?* Every construct this lesson's code uses — `:=`, `for … range`, maps, `strings.Cut`, and format verbs such as `%q` and `%v` — is explained in [lesson 0, Reading Go code](/lessons/go-00). This lesson concentrates on functions and errors.
 
 Go makes failure visible. Instead of exceptions that can fly past any number of stack frames, a Go function that can fail returns an `error` as an ordinary value, and the caller must decide what to do with it on the very next lines. This is the most important habit in the language: the standard library, every database driver and every HTTP client use it. Engineers coming from exception-based languages often find it repetitive at first. The repetition has a purpose — it makes every failure path visible in code review — but only if the pattern is applied consistently. One ignored error is a silent bug.
 

@@ -104,12 +104,15 @@ export function buildCurriculum() {
     const prefix = TRACK_PREFIX[trackId];
 
     const publicTrack: PublicTrack = {
-      id: trackId, name: track.name, description: track.description, color: track.color, language,
+      id: trackId, name: track.name, description: track.description, audience: track.audience, color: track.color, language,
       completionStandard: track.completionStandard, roadmap: [], plannedLessonCount: 0,
       writtenLessonCount: 0, runnerVerifiedLessonCount: 0, publishedLessonCount: 0,
     };
     const roadmapSlugs = new Set<string>();
-    let expectedNumber = 1;
+    // A track may open with an orientation lesson 00 (e.g. "Reading Go code"); numbering is contiguous from there.
+    const firstNumber = Number(track.units[0]?.lessons[0]?.slug.slice(0, 2) ?? 1);
+    if (firstNumber !== 0 && firstNumber !== 1) fail(trackPath, 'the first lesson must be numbered 00 or 01');
+    let expectedNumber = firstNumber;
     for (const unit of track.units) {
       for (const entry of unit.lessons) {
         const number = Number(entry.slug.slice(0, 2));

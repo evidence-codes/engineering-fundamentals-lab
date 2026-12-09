@@ -2,11 +2,13 @@
 id: go
 name: Go
 description: "Language fundamentals, explicit errors, the standard library, concurrency and backend systems."
+audience: "Developers who already write JavaScript or TypeScript. No prior Go is assumed: lesson 0 is a phrasebook that translates every piece of Go syntax the early lessons use from its TypeScript equivalent, and later lessons explain new syntax when it first appears. It is not a first programming course: if variables, functions, loops, arrays and objects are new to you, learn those in any language first."
 color: "#00ADD8"
 completionStandard: "clear package boundaries, explicit errors, persistence, bounded concurrency, retries, cancellation, graceful shutdown, tests, and operational visibility."
 units:
   - title: "Language foundations"
     lessons:
+      - { slug: 00-reading-go-code, title: "Reading Go code" }
       - { slug: 01-functions-multiple-returns-and-errors, title: "Functions, multiple returns, and errors" }
       - { slug: 02-packages-main-and-program-execution, title: "Packages, main, and program execution" }
       - { slug: 03-variables-constants-and-short-declarations, title: "Variables, constants, and short declarations" }
